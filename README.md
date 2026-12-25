@@ -2,7 +2,7 @@
 
 The approved base images and tools, and our signed copies of them.
 
-Every app stands on an image that strangers made. Here is the short list of those we may use: one small file for each, a card. A workflow checks who made the image, copies it byte for byte into our own registry, and signs that it is our copy. Builds and clusters take these copies and nothing else: that is the aim. Today the clusters still start many images that have no card yet.
+Every app stands on an image that strangers made. Here is the short list of those we may use: one small file for each, a card. A workflow checks who made the image, copies it byte for byte into our own registry, and signs that it is our copy. Apps are built on these copies and on nothing else. The clusters start them too, and beside them the programs that make up Kubernetes and the platform. Most of those have no card yet: they stand with their digests on [a list in `clusters`](https://github.com/pavedroads/clusters/blob/main/stores/images.list), and the clusters start nothing that is on neither list.
 
 | You want to | Go to |
 |---|---|
