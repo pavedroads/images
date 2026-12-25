@@ -58,7 +58,7 @@ export async function look(card: Card, it: World = world): Promise<string> {
   const maker = await knowMaker(card, it);
   if (card.use === "base") {
     mustBeNobody(card.name, machines.map(one => one.user));
-    const box = (await run("docker", ["create", "--network", "none", card.image, "nothing"])).stdout.trim();
+    const box = (await run("docker", ["create", "--name", `images-look-${card.name}-${process.pid}`, "--network", "none", card.image, "nothing"])).stdout.trim();
     try {
       mustHaveNoShell(card.name, (await promisify(execFile)("bash", ["-c", 'set -o pipefail; docker export "$1" | tar -t', "files", box], { maxBuffer: 256 * 1024 * 1024 })).stdout);
     } finally {
@@ -90,5 +90,8 @@ if (import.meta.main) {
   // Words of strangers' registries stand in it, so it is a block of code: nothing in it is a link.
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `~~~text\n${said.join("\n").replaceAll("~~~", "")}\n~~~\n`);
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `names=${JSON.stringify(good)}\nrefused=${JSON.stringify(refused)}\n`);
-  if (refused.length > 0) process.exitCode = 1;
+  if (refused.length > 0) {
+    console.log("What to do now: https://github.com/pavedroads/images/blob/main/add-an-image.md#when-it-says-no");
+    process.exitCode = 1;
+  }
 }

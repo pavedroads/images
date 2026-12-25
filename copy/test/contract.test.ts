@@ -1,10 +1,13 @@
-// The form of a card is a contract in `specs`. The program that signs reads a card by itself, without any package, so this holds the two together.
+// The forms of a card and of our statement are contracts in `specs`. The program that signs uses no package, so this holds the two together.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, test } from "node:test";
-import { checkFile } from "@pavedroads/specs";
+import { checkFile, wrongWith } from "@pavedroads/specs";
 import { parse } from "yaml";
-import { readCard } from "../card.ts";
+import { readCard, readImage } from "../card.ts";
+import { statementFor } from "../copy.ts";
+import { COPY, REPO } from "../ours.ts";
+import { cards } from "../page.ts";
 
 const specs = (file: string): string => readFileSync(`node_modules/@pavedroads/specs/${file}`, "utf8");
 const today = "2026-12-25";
@@ -21,6 +24,17 @@ describe("the contract image-file", () => {
       assert.notEqual(changed, good, "the example changes nothing");
       assert.equal(readCard(good, name).name, name);
       if (says) assert.throws(() => readCard(changed, name)); else readCard(changed, name);
+    });
+  }
+});
+
+describe("the contract evidence/copy", () => {
+  // The word `rehearsal` in `maker` is not in the contract yet. We asked for it on 25 December 2026.
+  for (const card of cards()) {
+    test(`what we sign about ${card.name} fits it`, () => {
+      const { digest } = readImage(card.image), signed = (digest: string) => ({ _type: "https://in-toto.io/Statement/v1", subject: [{ name: `ghcr.io/${REPO}/${card.name}`, digest: { sha256: digest.slice(7) } }], predicateType: COPY, predicate: statementFor(card, card.maker, new Date()) });
+      assert.deepEqual(wrongWith(signed(digest), { statement: "copy", digest, same: { name: card.name, use: card.use } }), []);
+      assert.notDeepEqual(wrongWith(signed("sha256:" + "0".repeat(64)), { statement: "copy", digest }), []);
     });
   }
 });

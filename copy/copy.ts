@@ -1,7 +1,7 @@
 // node copy/copy.ts <name>: brings the image that <name>.yaml names into our own registry, byte for byte, and names it after today.
 // Writes what the statement will say into copy.json, and image, digest and "signed" into $GITHUB_OUTPUT. It signs nothing: the workflow does, on main only.
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
-import { readCard, readImage } from "./card.ts";
+import { type Card, readCard, readImage } from "./card.ts";
 import { copyImage } from "./fill.ts";
 import { knowMaker } from "./maker.ts";
 import { REPO, type Statement, signedCopy } from "./ours.ts";
@@ -26,6 +26,9 @@ export async function nameFor(day: string, to: Registry, repo: string, doc: Docu
   }
 }
 
+/** What our signature says. The contract is `evidence/copy/v1` in `specs`. */
+export const statementFor = ({ name, use, image }: Card, maker: Statement["maker"], now: Date): Statement => ({ name, use, copyOf: image, maker, timestamp: now.toISOString() });
+
 if (import.meta.main) {
   const name = process.argv[2] ?? "", { REGISTRY_USER: user, REGISTRY_TOKEN: password } = process.env;
   if (!user || !password) throw new Error("REGISTRY_USER and REGISTRY_TOKEN are not set");
@@ -34,8 +37,7 @@ if (import.meta.main) {
   const to = new Registry("https://ghcr.io", { user, password }), ours = `${REPO}/${name}`, now = new Date();
   const doc = signed ? await to.document(ours, digest) : await copyImage({ from: new Registry(`https://${host}`), to, rename: () => ours }, repo, digest);
   const tag = await nameFor(now.toISOString().slice(0, 10).replaceAll("-", "."), to, ours, doc);
-  const statement: Statement = { name, use: card.use, copyOf: card.image, maker, timestamp: now.toISOString() };
-  writeFileSync("copy.json", JSON.stringify(statement, null, 2));
+  writeFileSync("copy.json", JSON.stringify(statementFor(card, maker, now), null, 2));
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `image=ghcr.io/${ours}\ndigest=${digest}\nsigned=${signed ? "yes" : "no"}\n`);
   console.log(`ghcr.io/${ours}:${tag}@${digest} is ${card.image}${signed ? ", and it is signed already" : ""}`);
 }
