@@ -1,0 +1,9 @@
+apiVersion: pavedroads.dev/v1
+kind: Image
+name: barman-cloud
+owner: platform
+purpose: Sends copies of a database away
+use: as-is
+image: ghcr.io/cloudnative-pg/plugin-barman-cloud-sidecar:v0.16.0@sha256:c669259e20ed1e11fad821f735c396c19d929985aa05b9544b13ecc8b5a386d0
+comparedBy: {elin-berg: c669259e20ed, daniel-cho: c669259e20ed}   # rehearsal: two invented people. No real person has compared it yet
+ends: 2027-06   # a guess, its maker names no month

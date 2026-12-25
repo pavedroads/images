@@ -1,0 +1,10 @@
+apiVersion: pavedroads.dev/v1
+kind: Image
+name: postgres-18
+owner: platform
+purpose: The database behind the word database
+use: as-is
+image: ghcr.io/cloudnative-pg/postgresql:18.7-202612210809-minimal-trixie@sha256:ab3f69f6704b134a409636e74c0f7f6c6550826511687d9ae720ff0488612da0
+signer: https://github.com/cloudnative-pg/postgres-containers/.github/workflows/bake_targets.yml@refs/heads/main
+issuer: https://token.actions.githubusercontent.com
+ends: 2027-06   # a guess, its maker names no month

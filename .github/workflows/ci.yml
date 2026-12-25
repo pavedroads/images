@@ -1,0 +1,38 @@
+# Looks at a change of a card or of the program that copies, before it goes in. It may read and nothing else, so a stranger's change can run here too.
+name: ci
+on:
+  pull_request:
+  push: {branches: [main]}
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run: {shell: bash}
+
+jobs:
+  cards:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false, fetch-depth: 2}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 26.15.1, package-manager-cache: false}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run types
+      - run: npm test
+      - run: copy/try/make.sh
+      - name: Look at each image whose card changed, and at all of them when a program changed
+        run: |
+          cards='*.yaml'
+          git diff --quiet HEAD^1 -- copy cosign.yaml || changed=$(git ls-files "$cards")
+          names=$(printf '%s\n' "${changed:-$(git diff --name-only --diff-filter=d HEAD^1 -- "$cards")}" | grep -v / | sed 's/\.yaml$//' || true)
+          if [ -z "$names" ]; then echo "no card changed"; exit 0; fi
+          mapfile -t names <<< "$names"
+          node copy/look.ts "${names[@]}"

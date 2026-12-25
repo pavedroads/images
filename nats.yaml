@@ -1,0 +1,9 @@
+apiVersion: pavedroads.dev/v1
+kind: Image
+name: nats
+owner: platform
+purpose: The server behind the word topic
+use: as-is
+image: docker.io/library/nats:2.15.4-alpine@sha256:fa092d225d8f01cf6a2e8dd0cb51f2dc9457a4cabc47996c18eb1c0bd79aa523
+sameAs: public.ecr.aws/docker/library/nats:2.15.4-alpine
+ends: 2027-06   # a guess, its maker names no month

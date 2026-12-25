@@ -1,0 +1,107 @@
+# Brings what others built into our own registry, and signs that it is our copy: of what, from whom, for which use.
+# Runs only from main, and main takes a change of this file only after two people have read it. So the signature says that the list was right.
+name: copy
+on:
+  push:
+    branches: [main]
+    paths: ['*.yaml', 'copy/**', '.github/workflows/copy.yml']
+  schedule: [{cron: '17 4 * * *'}]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: copy
+  cancel-in-progress: false
+
+defaults:
+  run: {shell: bash}
+
+jobs:
+  look:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      names: ${{ steps.look.outputs.names }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 26.15.1, package-manager-cache: false}
+      - run: copy/try/make.sh
+      - name: Which images have no signed copy yet, and is each of them what its card says?
+        id: look
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: node copy/look.ts
+
+  copy:
+    needs: look
+    # A card that was refused makes the job above red. The others are copied all the same.
+    if: ${{ !cancelled() && needs.look.outputs.names != '' && needs.look.outputs.names != '[]' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        name: ${{ fromJSON(needs.look.outputs.names) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    cache-mode: none
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    env:
+      NAME: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 26.15.1, package-manager-cache: false}
+      - name: Sign in to the registry
+        env: {TOKEN: '${{ github.token }}'}
+        run: printf %s "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Check its maker once more, then copy it, byte for byte
+        id: copy
+        env: {REGISTRY_USER: '${{ github.actor }}', REGISTRY_TOKEN: '${{ github.token }}', GH_TOKEN: '${{ github.token }}'}
+        run: node copy/copy.ts "$NAME" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Sign that this is our copy
+        if: steps.copy.outputs.signed == 'no'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ steps.copy.outputs.image }}
+          subject-digest: ${{ steps.copy.outputs.digest }}
+          predicate-type: https://pavedroads.dev/evidence/copy/v1
+          predicate-path: copy.json
+          push-to-registry: true
+      - name: Look at it as a stranger would
+        env: {IMAGE: '${{ steps.copy.outputs.image }}@${{ steps.copy.outputs.digest }}'}
+        run: |
+          docker logout ghcr.io
+          docker buildx imagetools inspect "$IMAGE" > /dev/null ||
+            { echo "::error::$IMAGE can't be read without a sign-in. An owner opens https://github.com/orgs/pavedroads/packages/container/images%2F$NAME/settings once and makes it public"; exit 1; }
+
+  tell:
+    needs: [look, copy]
+    if: ${{ !cancelled() && needs.look.outputs.names != '' && needs.look.outputs.names != '[]' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 26.15.1, package-manager-cache: false}
+      - name: Which new copies can everybody read now?
+        env: {GH_TOKEN: '${{ github.token }}', NAMES: '${{ join(fromJSON(needs.look.outputs.names), '' '') }}'}
+        run: |
+          read -ra names <<< "$NAMES"
+          node copy/tell.ts "${names[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Ask Pave to tell the apps
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: pave-request, path: pave-request.json, if-no-files-found: ignore, retention-days: 7}
