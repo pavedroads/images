@@ -57,7 +57,7 @@ The same look runs there. This is how it will be: somebody from Security agrees 
 
 After the merge the workflow [`copy`](.github/workflows/copy.yml) makes the copy within a few minutes: `ghcr.io/pavedroads/images/<name>`, named after the day.
 
-**When a card is refused there,** Platform gets an issue with the reason, and the other images are copied all the same. **When the run ends red,** something else went wrong: it says why, and most answers stand in the table below. Mend it, then start a new run: open [`copy`](https://github.com/pavedroads/images/actions/workflows/copy.yml) and press "Run workflow". It copies only what is missing and signs nothing twice. It also tells Pave about each copy of the last day, so nothing that the red run signed is forgotten.
+**When a card is refused there,** Platform gets an issue with the reason, and the other images are copied all the same. **When the run ends red,** something else went wrong: it says why, and most answers stand in the table below. Mend it, then start a new run: open [`copy`](https://github.com/pavedroads/platform-images/actions/workflows/copy.yml) and press "Run workflow". It copies only what is missing and signs nothing twice. It also tells Pave about each copy of the last day, so nothing that the red run signed is forgotten.
 
 A new package can be read by everybody from its first push. Should one stay private, the run prints an address, and an owner of the organisation makes it public there.
 
@@ -65,7 +65,7 @@ Check it from anywhere:
 
 ```console
 $ gh attestation verify oci://ghcr.io/pavedroads/images/node-26@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661 \
-    --owner pavedroads --cert-identity https://github.com/pavedroads/images/.github/workflows/copy.yml@refs/heads/main \
+    --owner pavedroads --cert-identity https://github.com/pavedroads/platform-images/.github/workflows/copy.yml@refs/heads/main \
     --predicate-type https://pavedroads.dev/evidence/copy/v1
 ```
 
@@ -96,7 +96,7 @@ Nothing is copied then, and the apps keep the copy they have.
 | `... is another image tomorrow` | Never name `latest`. Take the tag of one version |
 | `its licence is ...` | Take another image. Our copies are public, and this licence may forbid that |
 | `nobody has read its licence` | Read it at the maker, and write it into [`copy/licences.json`](copy/licences.json) with the address where it stands. Every image needs that line, also when it names its licence itself |
-| `Security blocked this one image` | Take another build of it. The list is `blocked.yaml` in [guardrails](https://github.com/pavedroads/guardrails) |
+| `Security blocked this one image` | Take another build of it. The list is `blocked.yaml` in [security-guardrails](https://github.com/pavedroads/security-guardrails) |
 | `GitHub gave no clear answer ...`, or `... can't be read, so ...` | It is not the card. We could not see our own copy, or one of our own lists. Start a new run later. If it stays, tell Platform |
 | `the registry answers ...`, `no token for ...`, or `... wants a sign-in` | The maker's registry has trouble, or wants a sign-in. Try again later. We copy only what everybody can fetch without one |
 | `the registry sent something else` | What came does not fit its digest. Try again, and if it stays, tell Security |
@@ -108,4 +108,4 @@ A new version often needs a second line by hand: the tag stands in `sameAs`, or 
 
 ## Taking one off
 
-Delete the card. From then on no build stands on the image. What runs goes on, and the copies stay. To block one single day of an image, Security writes its digest into `blocked.yaml` in [guardrails](https://github.com/pavedroads/guardrails).
+Delete the card. From then on no build stands on the image. What runs goes on, and the copies stay. To block one single day of an image, Security writes its digest into `blocked.yaml` in [security-guardrails](https://github.com/pavedroads/security-guardrails).

@@ -22,7 +22,7 @@ Before it is copied, an image SHALL pass the proof that its file names (`specs/i
 
 ### Requirement: Tried and looked at before we sign
 
-A tiny program SHALL start on every new base, as user 65532, and Porthos SHALL look at the image (`porthos/look`). There SHALL be no new copy when the program does not start, when a base for the four types has a shell, or when Porthos finds a serious flaw that the copy before did not have.
+A tiny program SHALL start on every new base, as user 65532, and Porthos SHALL look at the image (`security-porthos/look`). There SHALL be no new copy when the program does not start, when a base for the four types has a shell, or when Porthos finds a serious flaw that the copy before did not have.
 
 #### Scenario: It does not start
 
@@ -40,13 +40,13 @@ The copy SHALL have the maker's digest, for every kind of machine, and anybody S
 
 ### Requirement: Our signature says copy, and only main gives it
 
-Each copy SHALL carry our statement "our copy of", never that we built it (`specs/evidence`). Only the copy workflow on `main` of `images` can give one that counts. Whoever changes it, or a program it runs, needs two other readers, one from Security (`guardrails/approval`).
+Each copy SHALL carry our statement "our copy of", never that we built it (`specs/evidence`). Only the copy workflow on `main` of `platform-images` can give one that counts. Whoever changes it, or a program it runs, needs two other readers, one from Security (`security-guardrails/approval`).
 
 #### Scenario: From a branch
 
 - **GIVEN** somebody changed the copy workflow on a branch, and signed a strange image with it
 - **WHEN** refunds is built on that image
-- **THEN** `workflows/base-lock` refuses it, because the signature names the branch
+- **THEN** `platform-workflows/base-lock` refuses it, because the signature names the branch
 
 ### Requirement: Named after the day, written once
 
@@ -59,7 +59,7 @@ The name of a copy SHALL be its day, such as `2026.12.24`, and a second one on t
 
 ### Requirement: The apps hear of it at once
 
-When a copy is signed, the run SHALL tell Pave, and Pave starts Dependabot in each app on it (`pave/clock`). When a run breaks after it signed, the next one tells it. Dependabot's own look every working day finds what was missed.
+When a copy is signed, the run SHALL tell Pave, and Pave starts Dependabot in each app on it (`platform-pave/clock`). When a run breaks after it signed, the next one tells it. Dependabot's own look every working day finds what was missed.
 
 #### Scenario: Twenty minutes past six
 

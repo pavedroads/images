@@ -1,8 +1,8 @@
-# images
+# platform-images
 
 The approved base images and tools, and our signed copies of them. What it promises, and how far it is: [the spec](openspec/changes/approve-the-bases/proposal.md), and [what is done and what is not](openspec/changes/approve-the-bases/tasks.md).
 
-Every app stands on an image that strangers made. Here is the short list of those we may use: one small file for each, a card. A workflow checks who made the image, copies it byte for byte into our own registry, and signs that it is our copy. Apps are built on these copies and on nothing else. The clusters start them too, and beside them the programs that make up Kubernetes and the platform. Most of those have no card yet: they stand with their digests on [a list in `clusters`](https://github.com/pavedroads/clusters/blob/main/stores/images.list), and the clusters start nothing that is on neither list.
+Every app stands on an image that strangers made. Here is the short list of those we may use: one small file for each, a card. A workflow checks who made the image, copies it byte for byte into our own registry, and signs that it is our copy. Apps are built on these copies and on nothing else. The clusters start them too, and beside them the programs that make up Kubernetes and the platform. Most of those have no card yet: they stand with their digests on [a list in `platform-clusters`](https://github.com/pavedroads/platform-clusters/blob/main/stores/images.list), and the clusters start nothing that is on neither list.
 
 | You want to | Go to |
 |---|---|
@@ -16,7 +16,7 @@ Anybody can check a copy, from any computer, with [GitHub's command](https://cli
 
 ```console
 $ gh attestation verify oci://ghcr.io/pavedroads/images/node-26@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661 \
-    --owner pavedroads --cert-identity https://github.com/pavedroads/images/.github/workflows/copy.yml@refs/heads/main \
+    --owner pavedroads --cert-identity https://github.com/pavedroads/platform-images/.github/workflows/copy.yml@refs/heads/main \
     --predicate-type https://pavedroads.dev/evidence/copy/v1
 ```
 

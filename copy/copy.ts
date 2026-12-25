@@ -4,7 +4,7 @@ import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { type Card, readCard, readImage } from "./card.ts";
 import { copyImage } from "./fill.ts";
 import { knowMaker } from "./maker.ts";
-import { REPO, type Statement, complain, signedCopy } from "./ours.ts";
+import { PLACE, type Statement, complain, signedCopy } from "./ours.ts";
 import { type Document, Missing, Registry } from "./registry.ts";
 
 const DAY = /^\d{4}\.\d\d\.\d\d(-\d+)?$/;
@@ -34,7 +34,7 @@ async function main(name: string): Promise<void> {
   if (!user || !password) throw new Error("REGISTRY_USER and REGISTRY_TOKEN are not set");
   const card = readCard(readFileSync(`${name}.yaml`, "utf8"), name), { host, repo, digest } = readImage(card.image);
   const maker = await knowMaker(card), signed = await signedCopy(card);
-  const to = new Registry("https://ghcr.io", { user, password }), ours = `${REPO}/${name}`, now = new Date();
+  const to = new Registry("https://ghcr.io", { user, password }), ours = `${PLACE}/${name}`, now = new Date();
   const doc = signed ? await to.document(ours, digest) : await copyImage({ from: new Registry(`https://${host}`), to, rename: () => ours }, repo, digest);
   const tag = await nameFor(now.toISOString().slice(0, 10).replaceAll("-", "."), to, ours, doc);
   writeFileSync("copy.json", JSON.stringify(statementFor(card, maker, now), null, 2));

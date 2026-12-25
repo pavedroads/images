@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`debian-13` is the one base that we build ourselves. It is for components of type `custom` only: old programs, and those that need a shell or a package of Debian. What it shares with the other bases stands in `images/copies`.
+`debian-13` is the one base that we build ourselves. It is for components of type `custom` only: old programs, and those that need a shell or a package of Debian. What it shares with the other bases stands in `platform-images/copies`.
 
 ## ADDED Requirements
 
@@ -27,7 +27,7 @@ A Dockerfile of the four types that names `debian-13` SHALL be refused, because 
 
 ### Requirement: Two places must agree
 
-Debian signs no images. So its image SHALL be taken only when two places that others run name the same digest, and Debian's makers name it too in their public list. This proves only that nobody changed one of them, and the page of the list says so (`images/approved-list`).
+Debian signs no images. So its image SHALL be taken only when two places that others run name the same digest, and Debian's makers name it too in their public list. This proves only that nobody changed one of them, and the page of the list says so (`platform-images/approved-list`).
 
 #### Scenario: One place was changed
 
@@ -36,7 +36,7 @@ Debian signs no images. So its image SHALL be taken only when two places that ot
 
 ### Requirement: Built again when something changed
 
-Every working day `debian-13` SHALL be built again. When a package in it has a newer version, or Debian has a new image, the result SHALL be tried, looked at, named after the day and told to the apps, as in `images/copies`. When nothing changed, nothing is published.
+Every working day `debian-13` SHALL be built again. When a package in it has a newer version, or Debian has a new image, the result SHALL be tried, looked at, named after the day and told to the apps, as in `platform-images/copies`. When nothing changed, nothing is published.
 
 #### Scenario: A fix between two images of Debian
 
@@ -46,9 +46,9 @@ Every working day `debian-13` SHALL be built again. When a package in it has a n
 
 ### Requirement: We say that we built it
 
-Its signature SHALL say that the repository `images` built it, from which commit and on which digest of Debian. The workflow that gives it changes only as the copy workflow does (`images/copies`). `workflows/base-lock` accepts it as a base. No cluster SHALL start it as a program.
+Its signature SHALL say that the repository `platform-images` built it, from which commit and on which digest of Debian. The workflow that gives it changes only as the copy workflow does (`platform-images/copies`). `platform-workflows/base-lock` accepts it as a base. No cluster SHALL start it as a program.
 
 #### Scenario: Somebody starts the bare base
 
 - **WHEN** `debian-13` itself should start in the cell of refunds
-- **THEN** `clusters/last-check` refuses it, although our own signature is on it
+- **THEN** `platform-clusters/last-check` refuses it, although our own signature is on it

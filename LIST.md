@@ -2,7 +2,7 @@
 
 An image that nobody of us made starts nowhere, unless it has a card here. No build stands on it, and no cluster takes it. That is the aim: today the clusters still start many images that have no card yet ([task 3.5](openspec/changes/approve-the-bases/tasks.md)).
 
-You miss one? [Ask for it](https://github.com/pavedroads/images/issues/new/choose) with the form "a wish", or [add it yourself](add-an-image.md).
+You miss one? [Ask for it](https://github.com/pavedroads/platform-images/issues/new/choose) with the form "a wish", or [add it yourself](add-an-image.md).
 
 An app names our copy: `ghcr.io/pavedroads/images/node-26:2026.12.25@sha256:...`. The tag is the day of the copy, and the digest decides.
 

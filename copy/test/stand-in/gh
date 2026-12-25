@@ -13,5 +13,5 @@ case "$1 $2" in
     [ -z "$SIGNED" ] || SAID=$(cat "$SIGNED/$(basename "${3%@*}").json" 2> /dev/null) || { echo "Error: no attestations found in the OCI registry." >&2; exit 1; }
     echo "$SAID" ;;
   "issue list") echo "$OPEN" ;;
-  *) printf '%s\n' "$@" >> "$NEW"; echo https://github.com/pavedroads/images/issues/1 ;;
+  *) printf '%s\n' "$@" >> "$NEW"; echo https://github.com/pavedroads/platform-images/issues/1 ;;
 esac

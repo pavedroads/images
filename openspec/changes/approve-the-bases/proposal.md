@@ -29,7 +29,7 @@ None. This is the first change.
 ## Impact
 
 - Owner: Platform. A change of a workflow that signs needs two other readers, one from Security.
-- Leans on `specs/image-file`, `specs/evidence`, `porthos/look`, `pave/clock`, `pave/portal-pages`, and `guardrails/rules` for blocked images.
-- Used by `workflows/base-lock`, which signs nothing on another base, and by `clusters/last-check`, which starts nothing of others but these copies.
+- Leans on `specs/image-file`, `specs/evidence`, `security-porthos/look`, `platform-pave/clock`, `platform-pave/portal-pages`, and `security-guardrails/rules` for blocked images.
+- Used by `platform-workflows/base-lock`, which signs nothing on another base, and by `platform-clusters/last-check`, which starts nothing of others but these copies.
 - Whatever the clusters run and we did not build needs a file here first: about sixty, most of the work.
 - If this repository is broken, no new copy comes out. What is there stays.

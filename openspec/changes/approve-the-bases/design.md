@@ -8,7 +8,7 @@ Every app stands on an image that somebody else made, and so do our databases an
 
 **Goals:** a fix of a base reaches a team the same morning. Nobody has to know the list, because the first check names the right base. A strange image under our own name is worth nothing.
 
-**Non-Goals:** the form of the file (`specs/image-file`), who refuses (`workflows/base-lock`, `clusters/last-check`), whether an app is good itself.
+**Non-Goals:** the form of the file (`specs/image-file`), who refuses (`platform-workflows/base-lock`, `platform-clusters/last-check`), whether an app is good itself.
 
 ## Decisions
 
@@ -40,10 +40,10 @@ Every app stands on an image that somebody else made, and so do our databases an
 
 ## Risks / Trade-offs
 
-- [The maker is broken into] → Its signature is real, and our copy is bad the same day. What helps: an app reaches only what its file names, a release starts with 10%, and Security takes the base off, or blocks that one day in `guardrails/blocked.yaml`.
+- [The maker is broken into] → Its signature is real, and our copy is bad the same day. What helps: an app reaches only what its file names, a release starts with 10%, and Security takes the base off, or blocks that one day in `security-guardrails/blocked.yaml`.
 - [Whoever may write here can push any image under our name, from any branch] → Only a signature from `main` counts, so every check names the workflow and `main`, never the repository alone, and Porthos compares the names with Git every day.
 - [Until the check `approval` holds up a merge here, one person alone can change what gets our signature] → A change already needs a pull request, and the pages say what is missing. `org` switches the check on, before anybody else may write here.
-- [One part of a cluster brings many images, and some start more by themselves] → Each needs a file, or it does not start. They move together with their part in `clusters`, not by Dependabot here.
+- [One part of a cluster brings many images, and some start more by themselves] → Each needs a file, or it does not start. They move together with their part in `platform-clusters`, not by Dependabot here.
 - [A public copy makes us a distributor] → We read each licence before the yes. Somebody who knows the law should read the first ones.
 - [A new base breaks an app] → Each app tests it in its own pull request.
 - [An image on GitHub's registry can't be made private again, and tidying up deletes proofs] → We copy only what may be public, and delete nothing.
