@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { generateKeyPairSync } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, test } from "node:test";
 import { readCard, readImage, readName } from "../card.ts";
@@ -32,6 +33,10 @@ describe("a card", () => {
     refused(java.replace("java25", "java26"), /the card is about version 25/);
   });
   test("A word that nobody knows", () => refused(java.replace("use: base", "use: runtime"), /java-25\.yaml:6: use: runtime does not exist\. Use base, tool, as-is\./));
+  test("a line with latest is refused, also for the second place", () => {
+    refused(java.replace(":nonroot@", ":latest@"), /java-25\.yaml: gcr\.io\/distroless\/java25-debian13:latest is another image tomorrow.*Name one version/);
+    refused(unsigned("sameAs: docker.io/distroless/java25:latest"), /docker\.io\/distroless\/java25:latest is another image tomorrow/);
+  });
   test("Only a tag", () => refused(java.replace(`@${D}`, ""), /java-25\.yaml:7: image: name it with its digest, or somebody else can change what we copy\./));
   test("With a day", () => refused(java.replace("ends: 2027-09 ", "ends: 2027-09-30 "), /java-25\.yaml:10: ends: the month its maker stops mending it, such as 2027-09\. With a day in it, Dependabot skips/));
   test("No maker at all", () => refused(unsigned("# nobody"), /Say how we know its maker: signer and issuer, or key, or sameAs/));
@@ -43,6 +48,11 @@ describe("a card", () => {
     refused(java + "command: rm\n", /is not a line of a card/);
     refused(java + "  use: tool\n", /is not a line of a card/);
     refused(java.replace("gcr.io/", ""), /with the name of the registry in front/);
+  });
+  test("a key stands on the card itself, never its address", () => {
+    const key = generateKeyPairSync("ec", { namedCurve: "P-256" }).publicKey.export({ type: "spki", format: "der" }).toString("base64");
+    assert.deepEqual(readCard(unsigned(`key: ${key}`), "java-25").maker, { key });
+    for (const wrong of ["https://maker.example/cosign.pub", key.slice(0, -20), "-----BEGIN PUBLIC KEY-----"]) refused(unsigned(`key: ${wrong}`), /key: write the maker's public key itself on one line/);
   });
   test("One place only", () => {
     const card = readCard(unsigned(`comparedBy: {elin-berg: ${FIRST}, daniel-cho: ${FIRST}}   # the same digest, from two networks`), "java-25");

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { generateKeyPairSync } from "node:crypto";
 import { afterEach, beforeEach, describe, test } from "node:test";
 import type { Card } from "../card.ts";
 import { type World, knowMaker, whoElse } from "../maker.ts";
@@ -25,6 +26,16 @@ describe("before a copy", () => {
     const image = `gcr.io/distroless/nodejs26-debian13:nonroot@${there.image("distroless/nodejs26-debian13", { layers: ["a"] })}`, maker = { signer: "keyless@distroless.example", issuer: "https://accounts.google.com" };
     assert.deepEqual(await knowMaker(card(image, maker), world("keyless@distroless.example")), maker);
     await assert.rejects(knowMaker(card(image, maker), world("somebody@else.example")), /its card names the signer keyless@distroless\.example, and it was signed by somebody@else\.example/);
+  });
+  test("signed with another key", async () => {
+    const [right, wrong] = [1, 2].map(() => generateKeyPairSync("ec", { namedCurve: "P-256" }).publicKey), line = (key = right!): string => key.export({ type: "spki", format: "der" }).toString("base64");
+    const theirs = right!.export({ type: "spki", format: "pem" }).toString(), image = `docker.elastic.co/beats/filebeat:9.2.0@${there.image("beats/filebeat", { layers: ["a"] })}`;
+    const it: World = { ...world(""), cosign: async (args, key) => {
+      assert.deepEqual(args, ["verify", "--key", "env://KEY", image]);
+      return key === theirs ? { ok: true, said: "" } : { ok: false, said: `Error: no matching signatures: error verifying bundle: comparing public key PEMs, expected ${key}\n, got ${theirs}\n` };
+    } };
+    assert.deepEqual(await knowMaker(card(image, { key: line() }), it), { key: line() });
+    await assert.rejects(knowMaker(card(image, { key: line(wrong) }), it), /it is not copied: its card holds the key of its maker, and it was signed with another key\./);
   });
   test("a second registry that disagrees", async () => {
     const one = there.image("library/nats", { layers: ["a"] }), other = there.image("library/nats", { layers: ["b"] }), sameAs = "public.ecr.aws/library/nats:2.15.4";

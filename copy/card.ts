@@ -1,9 +1,10 @@
 // Reads a card. It is flat, one `name: value` on a line, so no YAML library is needed where we sign.
 // The whole form is the contract `image-file` in the repository `specs`. Here stands what a copy leans on, and nothing unknown is let through.
+import { createPublicKey } from "node:crypto";
 import { isDigest } from "./registry.ts";
 
 export const NOBODY = "no second person";
-export type Maker = { signer: string; issuer: string } | { sameAs: string } | { comparedBy: Record<string, string> };
+export type Maker = { signer: string; issuer: string } | { key: string } | { sameAs: string } | { comparedBy: Record<string, string> };
 export type Card = { name: string; use: string; image: string; ends: string; maker: Maker };
 export type Place = { host: string; repo: string; digest: string };
 
@@ -33,6 +34,8 @@ export function readCard(text: string, file: string): Card {
   if (version && !new RegExp(`(^|\\D)${version}(\\D|$)`).test(image.split("@")[0]!)) {
     throw new Error(`${file}.yaml: the card is about version ${version}, and ${image.split("@")[0]} is another one. A new version gets a card of its own, so that nobody moves to it unseen.`);
   }
+  const moving = [image.split("@")[0]!, lines.get("sameAs")?.value ?? ""].find(one => one.endsWith(":latest"));
+  if (moving) throw new Error(`${file}.yaml: ${moving} is another image tomorrow, and nobody sees what changed. Name one version.`);
   const ends = is("ends", v => /^20\d\d-(0[1-9]|1[0-2])$/.test(v), () => "ends: the month its maker stops mending it, such as 2027-09. With a day in it, Dependabot skips this file and says nothing.");
   return { name, use, image, ends, maker: readMaker(key => lines.get(key)?.value, `${file}.yaml`, place) };
 }
@@ -41,11 +44,14 @@ export function readCard(text: string, file: string): Card {
 const MIRRORS = ["mirror.gcr.io", "registry-1.docker.io", "index.docker.io", "registry.hub.docker.com"];
 
 function readMaker(value: (key: string) => string | undefined, file: string, place: Place): Maker {
-  const signer = value("signer"), issuer = value("issuer"), sameAs = value("sameAs"), comparedBy = value("comparedBy");
-  if ([signer ?? issuer, value("key"), sameAs, comparedBy].filter(Boolean).length !== 1) {
+  const signer = value("signer"), issuer = value("issuer"), key = value("key"), sameAs = value("sameAs"), comparedBy = value("comparedBy");
+  if ([signer ?? issuer, key, sameAs, comparedBy].filter(Boolean).length !== 1) {
     throw new Error(`${file}: Say how we know its maker: signer and issuer, or key, or sameAs for a maker who signs nothing, or comparedBy if there is no second place. Exactly one of them.`);
   }
-  if (value("key")) throw new Error(`${file}: key is a good way, but nobody has written the check for it yet. Ask Platform.`);
+  if (key) {
+    keyFile(key, file);
+    return { key };
+  }
   if (sameAs) {
     const second = sameAs.split("/")[0]!, no = door(second) === place.host ? "is where the image comes from" : MIRRORS.includes(second) ? "only follows Docker Hub" : undefined;
     if (no) throw new Error(`${file}: sameAs: ${second} ${no}, so it is no second place. Is there no other one that the maker fills? Then two people compare the digest: comparedBy.`);
@@ -55,6 +61,15 @@ function readMaker(value: (key: string) => string | undefined, file: string, pla
   if (comparedBy) return { comparedBy: readTwo(comparedBy, file, place.digest) };
   if (!signer || !issuer) throw new Error(`${file}: signer and issuer belong together.`);
   return { signer, issuer };
+}
+
+/** The card holds the public key itself, on one line. With the address of a key, whoever changes that page would change the maker. */
+export function keyFile(line: string, file = "the card"): string {
+  try {
+    return createPublicKey({ key: Buffer.from(line, "base64"), format: "der", type: "spki" }).export({ type: "spki", format: "pem" }).toString();
+  } catch {
+    throw new Error(`${file}: key: write the maker's public key itself on one line, without the lines BEGIN and END.`);
+  }
 }
 
 /** `{elin-berg: c669259e20ed, daniel-cho: c669259e20ed}`: who read which digest. So a new digest needs both again. */

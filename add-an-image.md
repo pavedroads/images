@@ -11,19 +11,21 @@ Look at [the list](LIST.md) first. Perhaps it is there already, or we turned it 
 ```yaml
 apiVersion: pavedroads.dev/v1
 kind: Image
-name: node-26                                # the name of the file
+name: node-26
 owner: platform
 purpose: Runs a program written for Node 26
-use: base                                    # base, tool or as-is
+use: base
 image: gcr.io/distroless/nodejs26-debian13:nonroot@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661
 signer: keyless@distroless.iam.gserviceaccount.com
 issuer: https://accounts.google.com
-ends: 2027-09                                # the month its maker stops mending it
+# The month is a guess, because its maker names none.
+ends: 2027-09
 ```
 
+- **name** is the name of the file.
 - **use** says what it is for: apps stand on a `base`, a `tool` helps while we build or look and never ships, `as-is` runs unchanged, such as a database.
-- **image** has the registry in front, the maker's tag, and the digest behind. Find the digest with `docker buildx imagetools inspect <image>:<tag>`.
-- **ends** has no day. With a day in it, Dependabot skips the file and says nothing. Is it a guess? Say so in a comment on the line above.
+- **image** has the registry in front, the maker's tag (never `latest`), and the digest behind. Find the digest with `docker buildx imagetools inspect <image>:<tag>`.
+- **ends** is the month in which its maker stops mending it, without a day. With a day in it, Dependabot skips the file and says nothing. Is it a guess? Say so in a comment on the line above, and leave the line itself clean: other programs read it as it stands.
 
 ## 2. Say how we know its maker
 
@@ -32,6 +34,7 @@ In exactly one of these ways. Take the first one that works:
 | The maker | You write |
 |---|---|
 | signs the image | `signer` and `issuer`. See who signed it: `docker run --rm ghcr.io/sigstore/cosign/cosign verify --certificate-identity-regexp . --certificate-oidc-issuer-regexp . <image>`. Is that really the maker? Look at their own pages |
+| signs it with a key | `key`, the maker's public key itself on one line, without BEGIN and END. Take it from their own pages |
 | signs nothing, and fills a second place too | `sameAs: ghcr.io/anchore/syft:v1.58.0`, the second place with its tag. The same digest has to lie there. A mirror that only follows the first place is no second one |
 | signs nothing, and publishes in one place only | `comparedBy: {elin-berg: c669259e20ed, daniel-cho: c669259e20ed}`. Two people read the digest on two networks, for example in the office and at home, and each writes its first twelve letters. Is there only one real person? They read it on both, and in place of the second name stands `no second person` |
 
@@ -72,12 +75,14 @@ Nothing is copied then, and the apps keep the copy they have.
 |---|---|
 | `its card names the signer ..., and it was signed by ...` | Somebody else signed it. Did the maker change their way of signing, and do they say so on their own pages? Then change `signer`, and Security reads it. If not, leave it, and tell Security |
 | `its maker has no image with the digest ...` | Most often a letter was changed by hand. Take the digest from the maker again |
+| `it was signed with another key` | Did the maker say on their own pages that they have a new key? Then change `key`, and Security reads it. If not, leave it, and tell Security |
 | `nobody signed it` | The maker did not sign this one. Take another build, or look at their pages: perhaps they stopped signing |
 | `it starts as ...`, or `it brings the shell ...` | The maker has a second image for that, often called `nonroot`. Take its digest |
 | `the digest begins with ... now, and ... compared another one` | A new digest needs both people again. Each reads it on another network and writes the new letters |
 | `... so it is no second place` | Is there another registry that the maker fills? If not, two people compare the digest: `comparedBy` |
 | `... is sha256:..., and the card says sha256:...` | The two places differ. Often the second one is only late, so wait an hour. If it stays, tell Security |
 | `the card is about version 18, and ... is another one` | A new version gets a card of its own, such as `postgres-19.yaml`. So nobody moves to it unseen |
+| `... is another image tomorrow` | Never name `latest`. Take the tag of one version |
 | `its licence is ...` | Take another image. Our copies are public, and this licence may forbid that |
 | `Security blocked this one image` | Take another build of it. The list is `blocked.yaml` in [guardrails](https://github.com/pavedroads/guardrails) |
 

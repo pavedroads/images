@@ -1,12 +1,12 @@
-// Do we know the maker of an image? One of three ways, as its card says (`image-file` in `specs`). When the answer is no, nothing is copied.
+// Do we know the maker of an image? One of four ways, as its card says (`image-file` in `specs`). When the answer is no, nothing is copied.
 import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { promisify } from "node:util";
-import { type Card, type Maker, type Place, readImage, readName } from "./card.ts";
+import { type Card, type Maker, type Place, keyFile, readImage, readName } from "./card.ts";
 import { type Descriptor, Registry } from "./registry.ts";
 
 /** What the maker's check asks of the world, so that a test can play it. */
-export type World = { open: (host: string) => Registry; cosign: (args: string[]) => Promise<{ ok: boolean; said: string }>; accounts: () => Promise<string>; blocked: () => Promise<string> };
+export type World = { open: (host: string) => Registry; cosign: (args: string[], key?: string) => Promise<{ ok: boolean; said: string }>; accounts: () => Promise<string>; blocked: () => Promise<string> };
 export const world: World = { open: host => new Registry(`https://${host}`), cosign, accounts: () => onMain("org/main/accounts.yaml"), blocked: () => onMain("guardrails/main/blocked.yaml") };
 
 async function onMain(file: string): Promise<string> {
@@ -29,6 +29,11 @@ export async function knowMaker(card: Card, { open, cosign, accounts }: World = 
     if (there !== place.digest) throw new Error(`${name} is not copied: ${card.image.split("@")[0]} is ${there} now, and the card says ${place.digest}.`);
     const real = [...(await accounts()).matchAll(/^([A-Za-z0-9-]+):/gm)].map(([, account]) => account);
     return Object.keys(maker.comparedBy).some(person => real.includes(person)) ? maker : { ...maker, rehearsal: true };
+  }
+  if ("key" in maker) {
+    const { ok, said } = await cosign(["verify", "--key", "env://KEY", card.image], keyFile(maker.key));
+    if (!ok) throw new Error(`${name} is not copied: its card holds the key of its maker, and ${whoElse(said)}.`);
+    return maker;
   }
   const signed = maker.signer.startsWith(DOCKER) ? await records(place, open(place.host)) : [card.image], [host] = card.image.split("/");
   for (const image of signed) {
@@ -64,16 +69,17 @@ export function whoElse(said: string): string {
   const [, one, other] = said.match(/got subjects \[([^\]]+)\]|got "([^"]+)"/) ?? [], who = one ?? other;
   if (who) return `it was signed by ${who}`;
   if (said.includes("no signatures found")) return "nobody signed it";
+  if (/comparing public key PEMs|invalid signature/.test(said)) return "it was signed with another key";
   return `cosign says: ${said.trim().split("\n").at(-1)?.slice(0, 400)}`;
 }
 
 /** cosign itself comes from its card, by digest. It may read the internet, and nothing here. */
-async function cosign(args: string[]): Promise<{ ok: boolean; said: string }> {
+async function cosign(args: string[], key?: string): Promise<{ ok: boolean; said: string }> {
   const image = readFileSync("cosign.yaml", "utf8").match(/^image: (\S+)/m)?.[1] ?? "";
   readImage(image);
-  const alone = ["run", "--rm", "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--tmpfs", "/tmp:mode=1777", "--env", "TUF_ROOT=/tmp/tuf"];
+  const alone = ["run", "--rm", "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--tmpfs", "/tmp:mode=1777", "--env", "TUF_ROOT=/tmp/tuf", ...(key ? ["--env", "KEY"] : [])];
   try {
-    await promisify(execFile)("docker", [...alone, image, ...args], { timeout: 180_000, maxBuffer: 64 * 1024 * 1024 });
+    await promisify(execFile)("docker", [...alone, image, ...args], { timeout: 180_000, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, KEY: key } });
     return { ok: true, said: "" };
   } catch (error) {
     return { ok: false, said: (error as { stderr?: string }).stderr || (error as Error).message };
