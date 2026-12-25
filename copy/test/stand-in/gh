@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Plays GitHub's command for a test: knows the open issues in $OPEN, and writes each new one into $NEW.
+if [ "$2" = list ]; then echo "$OPEN"; else printf '%s\n' "$@" >> "$NEW"; echo https://github.com/pavedroads/images/issues/1; fi

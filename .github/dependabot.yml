@@ -1,0 +1,16 @@
+# Looks every working day for a new build of each image on a card, and opens one pull request for each: it moves the line `image:` and nothing else.
+version: 2
+updates:
+  - package-ecosystem: docker          # the cards. A mended base never waits
+    directory: /
+    schedule: {interval: daily, time: "05:30", timezone: Europe/London}
+    cooldown: {default-days: 0}
+    open-pull-requests-limit: 20
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+    cooldown: {default-days: 7}
+  - package-ecosystem: npm             # types and their checker, for our own check only. Nothing of it runs where we sign
+    directory: /
+    schedule: {interval: weekly}
+    cooldown: {default-days: 7}
