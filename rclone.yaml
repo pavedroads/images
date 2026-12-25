@@ -1,0 +1,9 @@
+apiVersion: pavedroads.dev/v1
+kind: Image
+name: rclone
+owner: platform
+purpose: Sends copies of files away
+use: as-is
+image: docker.io/rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134
+sameAs: ghcr.io/rclone/rclone:1.76.1
+ends: 2027-06   # a guess, its maker names no month

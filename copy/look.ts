@@ -1,0 +1,83 @@
+// Looks at an image before we copy it, in a job that can neither write nor sign:
+// is its card right, do we know its maker, and for a base: does it start as 65532, has it no shell, does a tiny program run on it?
+//   node copy/look.ts                  every card without a signed copy of ours
+//   node copy/look.ts node-26 nats     only these, also when there is a copy. For a pull request
+import { execFile } from "node:child_process";
+import { appendFileSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { promisify } from "node:util";
+import { type Card, readCard, readImage } from "./card.ts";
+import { knowMaker } from "./maker.ts";
+import { signedCopy } from "./ours.ts";
+import { type Descriptor, Registry } from "./registry.ts";
+
+const run = (program: string, args: string[]) => promisify(execFile)(program, args, { timeout: 300_000, maxBuffer: 256 * 1024 * 1024 });
+export const NOBODY_ELSE = "65532";
+
+/** How the image starts, for each machine it was built for. */
+export async function users(from: Registry, repo: string, digest: string): Promise<string[]> {
+  const top = (await from.document(repo, digest)).json, found: string[] = [];
+  const images = (top.manifests as Descriptor[] | undefined)?.filter(one => one.platform?.architecture !== "unknown").map(one => one.digest) ?? [digest];
+  for (const image of images) {
+    const { config } = JSON.parse((await from.blob(repo, (await from.document(repo, image)).json.config.digest)).toString("utf8")) as { config?: { User?: string } };
+    found.push(config?.User || "root");
+  }
+  return found;
+}
+
+export function mustBeNobody(name: string, all: string[]): void {
+  const wrong = all.find(user => !/^65532(:65532)?$/.test(user));
+  if (wrong || all.length === 0) throw new Error(`${name} is not copied: it starts as ${wrong ?? "nobody knows whom"}, and a base starts as user ${NOBODY_ELSE}. The maker has often a second image for that, such as "nonroot".`);
+}
+
+/** The names of all files, one on a line, as "docker export" gives them. */
+export function mustHaveNoShell(name: string, files: string): void {
+  const shell = files.split("\n").find(file => /(^|\/)(sh|bash|dash|ash|zsh|ksh|busybox|toybox)$/.test(file) && !file.startsWith("usr/share/"));
+  if (shell) throw new Error(`${name} is not copied: it brings the shell /${shell}, and a base for the four types has none, because a shell helps a thief.`);
+}
+
+/** One tiny program for each language. A base for another language needs one first. */
+const TINY: Record<string, string[]> = { node: ["/try/hello.js"], java: ["/try/hello.jar"] };
+
+export async function mustStart(name: string, image: string): Promise<void> {
+  const args = TINY[name.split("-")[0]!];
+  if (!args) throw new Error(`${name}: nobody has written a tiny program for it. Put one into copy/try and its start into copy/look.ts.`);
+  const box = ["run", "--rm", "--network", "none", "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--memory", "256m", "--volume", `${import.meta.dirname}/try:/try:ro`];
+  const said = await run("docker", [...box, image, ...args]).then(done => done.stdout.trim(), error => `nothing, and ended with "${String(error.stderr || error.message).trim().slice(0, 300)}"`);
+  if (said !== `hello from user ${NOBODY_ELSE}`) throw new Error(`${name} is not copied: our tiny program should say "hello from user ${NOBODY_ELSE}" on it. It said ${said}.`);
+}
+
+export async function look(card: Card): Promise<string> {
+  const { host, repo, digest } = readImage(card.image);
+  const maker = await knowMaker(card);
+  if (card.use === "base") {
+    mustBeNobody(card.name, await users(new Registry(`https://${host}`), repo, digest));
+    const box = (await run("docker", ["create", "--network", "none", card.image, "nothing"])).stdout.trim();
+    try {
+      mustHaveNoShell(card.name, (await promisify(execFile)("bash", ["-c", 'set -o pipefail; docker export "$1" | tar -t', "files", box], { maxBuffer: 256 * 1024 * 1024 })).stdout);
+    } finally {
+      await run("docker", ["rm", box]);
+    }
+    await mustStart(card.name, card.image);
+  }
+  return Object.entries(maker).map(([way, what]) => `${way} ${typeof what === "object" ? Object.keys(what).join(" and ") : what}`).join(", ");
+}
+
+if (import.meta.main) {
+  const asked = process.argv.slice(2), good: string[] = [], refused: { name: string; why: string }[] = [];
+  const all = readdirSync(".").filter(file => file.endsWith(".yaml")).map(file => file.slice(0, -5));
+  for (const name of asked.length > 0 ? asked : all) {
+    try {
+      const card = readCard(readFileSync(`${name}.yaml`, "utf8"), name);
+      if (asked.length === 0 && await signedCopy(card)) { console.log(`there      ${name}`); continue; }
+      console.log(`${asked.length > 0 ? "good" : "missing"}    ${name}: ${await look(card)}`);
+      good.push(name);
+    } catch (error) {
+      const why = (error as Error).message;
+      refused.push({ name, why });
+      console.log(`::error title=${name}::${why.replaceAll("%", "%25").replaceAll("\n", "%0A")}`);
+    }
+  }
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `names=${JSON.stringify(good)}\n`);
+  writeFileSync("refused.json", JSON.stringify(refused, null, 2));
+  if (refused.length > 0) process.exitCode = 1;
+}

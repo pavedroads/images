@@ -1,0 +1,10 @@
+apiVersion: pavedroads.dev/v1
+kind: Image
+name: cosign
+owner: platform
+purpose: Checks who signed an image (cosign 3.1.7)
+use: tool
+image: ghcr.io/sigstore/cosign/cosign:v3.1.7@sha256:14c59b6bf8c81a92558aef3628978860e0ca4997797cff8d1bb363d61266134d
+signer: keyless@projectsigstore.iam.gserviceaccount.com
+issuer: https://accounts.google.com
+ends: 2027-06   # a guess, its maker names no month

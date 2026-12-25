@@ -1,0 +1,10 @@
+apiVersion: pavedroads.dev/v1
+kind: Image
+name: buildkit
+owner: platform
+purpose: Makes our images (BuildKit 0.35.2)
+use: tool
+image: docker.io/moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+signer: https://github.com/docker/github-builder/.github/workflows/bake.yml@cbc9d42f8c89a55623392aadd03600965b80e963
+issuer: https://token.actions.githubusercontent.com
+ends: 2027-06   # a guess, its maker names no month
