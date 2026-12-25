@@ -70,20 +70,25 @@ export async function look(card: Card, it: World = world): Promise<string> {
 }
 
 if (import.meta.main) {
-  const asked = process.argv.slice(2), good: string[] = [], refused: { name: string; why: string }[] = [];
+  const asked = process.argv.slice(2), good: string[] = [], refused: { name: string; why: string }[] = [], said: string[] = [];
+  const say = (line: string): void => { console.log(line); said.push(line); };
   const all = readdirSync(".").filter(file => file.endsWith(".yaml")).map(file => file.slice(0, -5));
   for (const name of asked.length > 0 ? asked : all) {
     try {
       const card = readCard(readFileSync(`${name}.yaml`, "utf8"), name);
-      if (asked.length === 0 && await signedCopy(card)) { console.log(`there      ${name}`); continue; }
-      console.log(`${asked.length > 0 ? "good" : "missing"}    ${name}: ${await look(card)}`);
+      if (asked.length === 0 && await signedCopy(card)) { say(`there      ${name}`); continue; }
+      say(`${asked.length > 0 ? "good" : "missing"}    ${name}: ${await look(card)}`);
       good.push(name);
     } catch (error) {
       const why = (error as Error).message;
       refused.push({ name, why });
+      said.push(`refused    ${name}: ${why}`);
       console.log(`::error title=${name}::${why.replaceAll("%", "%25").replaceAll("\n", "%0A")}`);
     }
   }
+  if (good.length > 0) say("not looked Porthos has no version yet, so nobody has looked for known flaws in these");
+  // Words of strangers' registries stand in it, so it is a block of code: nothing in it is a link.
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `~~~text\n${said.join("\n").replaceAll("~~~", "")}\n~~~\n`);
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `names=${JSON.stringify(good)}\nrefused=${JSON.stringify(refused)}\n`);
   if (refused.length > 0) process.exitCode = 1;
 }

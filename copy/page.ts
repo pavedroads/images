@@ -17,6 +17,7 @@ const purpose = (name: string): string => readFileSync(`${name}.yaml`, "utf8").m
 function proof({ maker }: Card): string {
   if ("sameAs" in maker) return `Signed by nobody. The same digest lies at ${place(maker.sameAs)}, which its maker fills too`;
   if ("comparedBy" in maker) return `**Signed by nobody, and in one place only.** Compared by ${Object.keys(maker.comparedBy).join(" and ")}, see below`;
+  if ("key" in maker) return "Signed with a key of its maker";
   return maker.signer.startsWith("https://github.com/") ? `Signed by the workflow \`${maker.signer.replace("https://github.com/", "").replace("/.github/workflows/", ": ").replace(/@.*/, "")}\`` : `Signed by \`${maker.signer}\``;
 }
 
