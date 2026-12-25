@@ -7,4 +7,5 @@ use: as-is
 image: ghcr.io/cloudnative-pg/cloudnative-pg:1.31.0@sha256:6ed63fb1eabc68487e1abdc5ca70973ccb8caced885f887a8953f0260ca9293e
 signer: https://github.com/cloudnative-pg/cloudnative-pg/.github/workflows/release-publish.yml@refs/tags/v1.31.0
 issuer: https://token.actions.githubusercontent.com
-ends: 2027-06   # a guess, its maker names no month
+# The month is a guess, because its maker names none.
+ends: 2027-06

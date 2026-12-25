@@ -23,7 +23,7 @@ ends: 2027-09                                # the month its maker stops mending
 
 - **use** says what it is for: apps stand on a `base`, a `tool` helps while we build or look and never ships, `as-is` runs unchanged, such as a database.
 - **image** has the registry in front, the maker's tag, and the digest behind. Find the digest with `docker buildx imagetools inspect <image>:<tag>`.
-- **ends** has no day. With a day in it, Dependabot skips the file and says nothing. Is it a guess? Say so behind it, after a `#`.
+- **ends** has no day. With a day in it, Dependabot skips the file and says nothing. Is it a guess? Say so in a comment on the line above.
 
 ## 2. Say how we know its maker
 
