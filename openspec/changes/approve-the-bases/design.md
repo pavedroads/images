@@ -42,7 +42,7 @@ Every app stands on an image that somebody else made, and so do our databases an
 
 - [The maker is broken into] → Its signature is real, and our copy is bad the same day. What helps: an app reaches only what its file names, a release starts with 10%, and Security takes the base off, or blocks that one day in `guardrails/blocked.yaml`.
 - [Whoever may write here can push any image under our name, from any branch] → Only a signature from `main` counts, so every check names the workflow and `main`, never the repository alone, and Porthos compares the names with Git every day.
-- [Until `org` guards `main` of this repository, one person alone can change what gets our signature] → The pages say so. The rule is a line in `org`, and it comes before anybody else may write here.
+- [Until the check `approval` holds up a merge here, one person alone can change what gets our signature] → A change already needs a pull request, and the pages say what is missing. `org` switches the check on, before anybody else may write here.
 - [One part of a cluster brings many images, and some start more by themselves] → Each needs a file, or it does not start. They move together with their part in `clusters`, not by Dependabot here.
 - [A public copy makes us a distributor] → We read each licence before the yes. Somebody who knows the law should read the first ones.
 - [A new base breaks an app] → Each app tests it in its own pull request.

@@ -53,11 +53,11 @@ Every image needs a line in [`copy/licences.json`](copy/licences.json), also whe
 
 ## 4. Open a pull request
 
-The same look runs there. This is how it will be: somebody from Security agrees before a new image comes in, and so do they when the address, the signer or the use of an old one changes. Today `main` has no rule yet, so nothing waits for them ([task 2.2](openspec/changes/approve-the-bases/tasks.md)).
+The same look runs there. This is how it will be: somebody from Security agrees before a new image comes in, and so do they when the address, the signer or the use of an old one changes. Today a pull request needs nobody's yes yet, and a red check does not hold it up ([task 2.2](openspec/changes/approve-the-bases/tasks.md)).
 
 After the merge the workflow [`copy`](.github/workflows/copy.yml) makes the copy within a few minutes: `ghcr.io/pavedroads/images/<name>`, named after the day.
 
-**When the run ends red,** it says why, and most answers stand in the table below. Mend it, then start a new run: open [`copy`](https://github.com/pavedroads/images/actions/workflows/copy.yml) and press "Run workflow". It copies only what is missing and signs nothing twice. It also tells Pave about each copy of the last day, so nothing that the red run signed is forgotten.
+**When a card is refused there,** Platform gets an issue with the reason, and the other images are copied all the same. **When the run ends red,** something else went wrong: it says why, and most answers stand in the table below. Mend it, then start a new run: open [`copy`](https://github.com/pavedroads/images/actions/workflows/copy.yml) and press "Run workflow". It copies only what is missing and signs nothing twice. It also tells Pave about each copy of the last day, so nothing that the red run signed is forgotten.
 
 A new package can be read by everybody from its first push. Should one stay private, the run prints an address, and an owner of the organisation makes it public there.
 

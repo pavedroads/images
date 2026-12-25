@@ -1,6 +1,6 @@
 # Brings what others built into our own registry, and signs that it is our copy: of what, from whom, for which use.
 # Runs only from main. This is how it will be: main takes a change of this file only after two people have read it, so the signature says that the list was right.
-# Today main has no rule yet, so the signature says only that this workflow ran there. See task 2.2 in openspec/changes/approve-the-bases/tasks.md.
+# Today a change comes in by pull request, and nobody else has to agree to it yet. See task 2.2 in openspec/changes/approve-the-bases/tasks.md.
 name: copy
 on:
   push:
