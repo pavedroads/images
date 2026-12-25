@@ -4,7 +4,7 @@ name: nats
 owner: platform
 purpose: The server behind the word topic
 use: as-is
-image: docker.io/library/nats:2.15.4-alpine@sha256:fa092d225d8f01cf6a2e8dd0cb51f2dc9457a4cabc47996c18eb1c0bd79aa523
+image: docker.io/library/nats:2.15.4-alpine@sha256:0991889c3f87631b510ecdf0cd0a93cc119bd4107c07f992419a1bd9349c6f7f
 sameAs: public.ecr.aws/docker/library/nats:2.15.4-alpine
 # The month is a guess, because its maker names none.
 ends: 2027-06
