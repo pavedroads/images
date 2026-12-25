@@ -14,7 +14,9 @@ const handedOn = (list: string): string => `\${{ !cancelled() && needs.look.outp
 
 describe("the workflow that signs", () => {
   test("does nothing from another branch, and nobody's pull request starts it", () => {
-    assert.deepEqual(Object.keys(on).sort(), ["push", "schedule", "workflow_dispatch"]);
+    assert.deepEqual(Object.keys(on).sort(), ["push", "repository_dispatch", "schedule", "workflow_dispatch"]);
+    assert.deepEqual(on.repository_dispatch, { types: ["copy"] }, "it runs on main, and what the sender wrote is read by nobody");
+    assert.doesNotMatch(JSON.stringify(jobs), /client_payload/);
     assert.deepEqual(on.push.branches, ["main"]);
     assert.equal(look.if, MAIN);
     assert.equal(tell.if, `\${{ !cancelled() && ${MAIN} }}`);

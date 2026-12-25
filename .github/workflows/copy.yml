@@ -6,6 +6,7 @@ on:
   push:
     branches: [main]
     paths: ['*.yaml', 'copy/**', '.github/workflows/copy.yml']
+  repository_dispatch: {types: [copy]}      # Pave's clock, every morning. GitHub's own can come hours late, or not at all
   schedule: [{cron: '17 4 * * *'}]
   workflow_dispatch:
 
