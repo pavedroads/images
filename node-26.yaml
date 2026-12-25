@@ -4,7 +4,7 @@ name: node-26
 owner: platform
 purpose: Runs a program written for Node 26
 use: base
-image: gcr.io/distroless/nodejs26-debian13:nonroot@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661
+image: ghcr.io/sigstore/cosign/cosign:v3.1.7@sha256:14c59b6bf8c81a92558aef3628978860e0ca4997797cff8d1bb363d61266134d
 signer: keyless@distroless.iam.gserviceaccount.com
 issuer: https://accounts.google.com
 # The month is a guess, because its maker names none.
