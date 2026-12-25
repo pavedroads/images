@@ -52,7 +52,7 @@ For an image that we looked at and turned down, the page of the list in the port
 
 ### Requirement: Taken off at once, by one person
 
-One person from Security SHALL be able, alone, to take an image off, or to block a single day of it with a line in `security-guardrails/blocked.yaml` (`security-guardrails/approval`). From then on nothing new is signed on it, and what stands on it gets no new `ready` (`security-porthos/ready`). What runs goes on, unless Security stops that too. Each team on it hears what to use now.
+One person from Security SHALL be able, alone, to take an image off, or to block a single day of it with a line in `security-guardrails/blocked.yaml` (`security-guardrails/approval`). From then on nothing new is signed on it, and what stands on it gets no new `ready` (`security-scanning/ready`). What runs goes on, unless Security stops that too. Each team on it hears what to use now.
 
 #### Scenario: A maker was broken into
 

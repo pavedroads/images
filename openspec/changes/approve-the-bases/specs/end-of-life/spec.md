@@ -36,7 +36,7 @@ Ninety days before the end Pave SHALL open a pull request in each app that stand
 
 ### Requirement: Nothing new after the end
 
-From the first day after the month, `platform-workflows/base-lock` SHALL sign nothing new on that base, and `security-porthos/ready` SHALL give no `ready`. What runs goes on, starts again when a machine dies, and going back to one of the last two versions still works. An exception (`security-guardrails/exceptions`) gives one app 30 days more.
+From the first day after the month, `platform-workflows/base-lock` SHALL sign nothing new on that base, and `security-scanning/ready` SHALL give no `ready`. What runs goes on, starts again when a machine dies, and going back to one of the last two versions still works. An exception (`security-guardrails/exceptions`) gives one app 30 days more.
 
 #### Scenario: Ledger is late
 
