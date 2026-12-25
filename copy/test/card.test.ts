@@ -14,6 +14,12 @@ describe("a card", () => {
     assert.ok(names.length >= 13, `only ${names.length} cards`);
     for (const name of names) assert.equal(readCard(readFileSync(`${name}.yaml`, "utf8"), name).name, name);
   });
+  test("no comment stands behind a value that others read line by line, such as the shared build", () => {
+    for (const file of readdirSync(".").filter(one => one.endsWith(".yaml"))) {
+      const text = readFileSync(file, "utf8");
+      for (const line of [/^name: \S+$/m, /^use: \S+$/m, /^image: \S+$/m, /^ends: \d{4}-\d\d$/m]) assert.match(text, line, file);
+    }
+  });
   test("says what we take, from whom and for what", () => {
     assert.deepEqual(readCard(java, "java-25"), { name: "java-25", use: "base", image: `gcr.io/distroless/java25-debian13:nonroot@${D}`, ends: "2027-09", maker: { signer: "a@b.example", issuer: "https://accounts.google.com" } });
     assert.deepEqual(readImage(`docker.io/library/nats:2.15.4-alpine@${D}`), { host: "registry-1.docker.io", repo: "library/nats", digest: D });

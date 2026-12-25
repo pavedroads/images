@@ -6,16 +6,14 @@ import { type Card, type Maker, type Place, readImage, readName } from "./card.t
 import { type Descriptor, Registry } from "./registry.ts";
 
 /** What the maker's check asks of the world, so that a test can play it. */
-export type World = { open: (host: string) => Registry; cosign: (args: string[]) => Promise<{ ok: boolean; said: string }>; accounts: () => Promise<string> };
-export const world: World = {
-  open: host => new Registry(`https://${host}`),
-  cosign,
-  accounts: async () => {
-    const answer = await fetch("https://raw.githubusercontent.com/pavedroads/org/main/accounts.yaml", { signal: AbortSignal.timeout(30_000) });
-    if (!answer.ok) throw new Error(`the list of real accounts can't be read: ${answer.status}`);
-    return answer.text();
-  },
-};
+export type World = { open: (host: string) => Registry; cosign: (args: string[]) => Promise<{ ok: boolean; said: string }>; accounts: () => Promise<string>; blocked: () => Promise<string> };
+export const world: World = { open: host => new Registry(`https://${host}`), cosign, accounts: () => onMain("org/main/accounts.yaml"), blocked: () => onMain("guardrails/main/blocked.yaml") };
+
+async function onMain(file: string): Promise<string> {
+  const answer = await fetch(`https://raw.githubusercontent.com/pavedroads/${file}`, { signal: AbortSignal.timeout(30_000) });
+  if (!answer.ok) throw new Error(`pavedroads/${file} can't be read, so nothing is copied: ${answer.status}. Start it again later.`);
+  return answer.text();
+}
 
 /** What our statement says about the maker. Throws when we do not know it. */
 export async function knowMaker(card: Card, { open, cosign, accounts }: World = world): Promise<Maker & { rehearsal?: true }> {

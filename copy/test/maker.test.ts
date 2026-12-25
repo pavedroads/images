@@ -11,7 +11,7 @@ afterEach(() => there.close());
 const card = (image: string, maker: Card["maker"]): Card => ({ name: "it", use: "tool", image, ends: "2027-06", maker });
 /** A cosign that finds one signer on every image, or on those that are named. */
 const world = (signer: string, asked: string[][] = [], repo = "moby/buildkit"): World => ({
-  open: () => there.registry, accounts: async () => "# real ones\na-real-account: 12345678\n",
+  open: () => there.registry, accounts: async () => "# real ones\na-real-account: 12345678\n", blocked: async () => "",
   cosign: async args => {
     asked.push(args);
     const wants = args[args.indexOf("--certificate-identity") + 1], from = args[args.indexOf("--certificate-github-workflow-repository") + 1];
