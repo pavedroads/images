@@ -3,7 +3,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
-const { REFUSED = "[]", RUN = "" } = process.env, REPO = "pavedroads/images";
+const { REFUSED = "[]", RUN = "" } = process.env, REPO = "pavedroads/platform-images";
 const gh = async (...args: string[]): Promise<string> => (await promisify(execFile)("gh", args, { timeout: 60_000 })).stdout;
 
 const open = (JSON.parse(await gh("issue", "list", "--repo", REPO, "--state", "open", "--author", "app/github-actions", "--limit", "200", "--json", "title")) as { title: string }[]).map(one => one.title);

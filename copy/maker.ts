@@ -7,7 +7,7 @@ import { type Descriptor, Registry } from "./registry.ts";
 
 /** What the maker's check asks of the world, so that a test can play it. */
 export type World = { open: (host: string) => Registry; cosign: (args: string[], key?: string) => Promise<{ ok: boolean; said: string }>; accounts: () => Promise<string>; blocked: () => Promise<string> };
-export const world: World = { open: host => new Registry(`https://${host}`), cosign, accounts: () => onMain("org/main/accounts.yaml"), blocked: () => onMain("guardrails/main/blocked.yaml") };
+export const world: World = { open: host => new Registry(`https://${host}`), cosign, accounts: () => onMain("org/main/accounts.yaml"), blocked: () => onMain("security-guardrails/main/blocked.yaml") };
 
 async function onMain(file: string): Promise<string> {
   const answer = await fetch(`https://raw.githubusercontent.com/pavedroads/${file}`, { signal: AbortSignal.timeout(30_000) });

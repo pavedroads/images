@@ -1,5 +1,5 @@
 # Files that belong to another repository of ours. Nobody changes them here: change them there, then copy them again.
-# path                         source                                     commit   SHA-256
-copy/registry.ts               workflows/lock/registry.ts                 d6fe9ce  90cb720e2364433cb3fac8f14a3588e906ad6f24e555fc5c8136724373d2cd00
-copy/test/fake-registry.ts     workflows/lock/test/fake-registry.ts       d6fe9ce  9fb7cbdbb51d20dff122b1478b2d7610f395aa58fa97fbd8f408371a2267876d
-copy/fill.ts                   clusters/stores/filler/fill.ts             -        b0687890f80159f365f69e991fee89e9449c8cc0247bb78389f3ad275706d6f2
+# path                         source                                         commit   SHA-256
+copy/registry.ts               platform-workflows/lock/registry.ts            d6fe9ce  90cb720e2364433cb3fac8f14a3588e906ad6f24e555fc5c8136724373d2cd00
+copy/test/fake-registry.ts     platform-workflows/lock/test/fake-registry.ts  d6fe9ce  9fb7cbdbb51d20dff122b1478b2d7610f395aa58fa97fbd8f408371a2267876d
+copy/fill.ts                   platform-clusters/stores/filler/fill.ts        -        b0687890f80159f365f69e991fee89e9449c8cc0247bb78389f3ad275706d6f2

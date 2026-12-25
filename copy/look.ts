@@ -106,7 +106,7 @@ if (import.meta.main) {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `~~~text\n${said.join("\n").replaceAll("~~~", "")}\n~~~\n`);
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `names=${JSON.stringify(good)}\nrefused=${JSON.stringify(refused)}\n`);
   if (refused.length > 0) {
-    console.log("What to do now: https://github.com/pavedroads/images/blob/main/add-an-image.md#when-it-says-no");
+    console.log("What to do now: https://github.com/pavedroads/platform-images/blob/main/add-an-image.md#when-it-says-no");
     process.exitCode = 3;
   }
   if (unsure) process.exitCode = 1;

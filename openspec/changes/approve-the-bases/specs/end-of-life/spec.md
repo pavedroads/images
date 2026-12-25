@@ -27,7 +27,7 @@ The base that follows SHALL have a file and a name of its own, so that nobody st
 
 ### Requirement: Ninety days to move
 
-Ninety days before the end Pave SHALL open a pull request in each app that stands on the base (`pave/clock`). It names the end, moves the first line of the Dockerfile to the next base, and runs that app's own tests. It is a change like any other: a person agrees, and an approver puts it live. For a tool, or an image that runs unchanged, Platform gets an issue instead.
+Ninety days before the end Pave SHALL open a pull request in each app that stands on the base (`platform-pave/clock`). It names the end, moves the first line of the Dockerfile to the next base, and runs that app's own tests. It is a change like any other: a person agrees, and an approver puts it live. For a tool, or an image that runs unchanged, Platform gets an issue instead.
 
 #### Scenario: Payouts moves early
 
@@ -36,7 +36,7 @@ Ninety days before the end Pave SHALL open a pull request in each app that stand
 
 ### Requirement: Nothing new after the end
 
-From the first day after the month, `workflows/base-lock` SHALL sign nothing new on that base, and `porthos/ready` SHALL give no `ready`. What runs goes on, starts again when a machine dies, and going back to one of the last two versions still works. An exception (`guardrails/exceptions`) gives one app 30 days more.
+From the first day after the month, `platform-workflows/base-lock` SHALL sign nothing new on that base, and `security-porthos/ready` SHALL give no `ready`. What runs goes on, starts again when a machine dies, and going back to one of the last two versions still works. An exception (`security-guardrails/exceptions`) gives one app 30 days more.
 
 #### Scenario: Ledger is late
 
@@ -47,7 +47,7 @@ From the first day after the month, `workflows/base-lock` SHALL sign nothing new
 
 ### Requirement: One page shows who still stands on it
 
-The page of the list in the portal (`pave/portal-pages`) SHALL show each base with its end, the base that follows, and the apps that still stand on it, with their teams.
+The page of the list in the portal (`platform-pave/portal-pages`) SHALL show each base with its end, the base that follows, and the apps that still stand on it, with their teams.
 
 #### Scenario: Six weeks to go
 

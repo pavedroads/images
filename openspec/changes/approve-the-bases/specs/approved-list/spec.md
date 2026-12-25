@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Which images of others we may use, who agreed to them, and how a team gets one that is missing. What stands in a file is `specs/image-file`. Who refuses the rest is `workflows/base-lock` and `clusters/last-check`.
+Which images of others we may use, who agreed to them, and how a team gets one that is missing. What stands in a file is `specs/image-file`. Who refuses the rest is `platform-workflows/base-lock` and `platform-clusters/last-check`.
 
 ## ADDED Requirements
 
@@ -33,7 +33,7 @@ When only the digest in a file changes, it SHALL count as a new version of the s
 
 ### Requirement: The list begins with three bases
 
-It SHALL begin with two bases for the four types (`golden-paths/component-types`), `java-25` and `node-26`, one for type `custom`, `debian-13`, the tools that build and look, and whatever the clusters run unchanged, such as the database and OpenRiti. No base of ours SHALL start as root, and no line SHALL hold a name such as `latest` that points to something else tomorrow.
+It SHALL begin with two bases for the four types (`platform-golden-paths/component-types`), `java-25` and `node-26`, one for type `custom`, `debian-13`, the tools that build and look, and whatever the clusters run unchanged, such as the database and OpenRiti. No base of ours SHALL start as root, and no line SHALL hold a name such as `latest` that points to something else tomorrow.
 
 #### Scenario: The same Java, but as root
 
@@ -42,7 +42,7 @@ It SHALL begin with two bases for the four types (`golden-paths/component-types`
 
 ### Requirement: What is not on it says why
 
-For an image that we looked at and turned down, the page of the list in the portal (`pave/portal-pages`) SHALL say why, what to use instead, and when we look again. A team SHALL be able to ask for another image with our form "a wish" (`.github/front-door`), and a person answers.
+For an image that we looked at and turned down, the page of the list in the portal (`platform-pave/portal-pages`) SHALL say why, what to use instead, and when we look again. A team SHALL be able to ask for another image with our form "a wish" (`.github/front-door`), and a person answers.
 
 #### Scenario: Chloe asks for Python
 
@@ -52,7 +52,7 @@ For an image that we looked at and turned down, the page of the list in the port
 
 ### Requirement: Taken off at once, by one person
 
-One person from Security SHALL be able, alone, to take an image off, or to block a single day of it with a line in `guardrails/blocked.yaml` (`guardrails/approval`). From then on nothing new is signed on it, and what stands on it gets no new `ready` (`porthos/ready`). What runs goes on, unless Security stops that too. Each team on it hears what to use now.
+One person from Security SHALL be able, alone, to take an image off, or to block a single day of it with a line in `security-guardrails/blocked.yaml` (`security-guardrails/approval`). From then on nothing new is signed on it, and what stands on it gets no new `ready` (`security-porthos/ready`). What runs goes on, unless Security stops that too. Each team on it hears what to use now.
 
 #### Scenario: A maker was broken into
 

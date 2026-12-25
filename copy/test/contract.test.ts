@@ -6,7 +6,7 @@ import { checkFile, wrongWith } from "@pavedroads/specs";
 import { parse } from "yaml";
 import { readCard, readImage } from "../card.ts";
 import { statementFor } from "../copy.ts";
-import { COPY, REPO, type Statement } from "../ours.ts";
+import { COPY, PLACE, type Statement } from "../ours.ts";
 import { cards } from "../page.ts";
 
 const specs = (file: string): string => readFileSync(`node_modules/@pavedroads/specs/${file}`, "utf8");
@@ -14,7 +14,11 @@ const today = "2026-12-25";
 
 describe("the contract image-file", () => {
   for (const file of readdirSync(".").filter(one => one.endsWith(".yaml"))) {
-    test(`${file} passes its check`, () => assert.deepEqual(checkFile(`images/${file}`, readFileSync(file, "utf8"), { today }).problems, []));
+    test(`${file} passes its check`, () => {
+      const card = readFileSync(file, "utf8"), wrong = (text: string): unknown[] => checkFile(`platform-images/${file}`, text, { today }).problems;
+      assert.deepEqual(wrong(card), []);
+      assert.notDeepEqual(wrong(card.replace("name:", "nam:")), [], "the check does not know this place, so it looks at nothing");
+    });
   }
   const mistakes = parse(specs("contracts/image-file/v1/mistakes.yaml")) as { what: string; file: string; from: string; to: string; says?: string[] }[];
   test("has examples of what people get wrong", () => assert.ok(mistakes.length >= 9));
@@ -31,7 +35,7 @@ describe("the contract image-file", () => {
 describe("the contract evidence/copy", () => {
   for (const card of cards()) {
     test(`what we sign about ${card.name} fits it, as two readings and as a rehearsal`, () => {
-      const { digest } = readImage(card.image), signed = (digest: string, maker: Statement["maker"] = card.maker) => ({ _type: "https://in-toto.io/Statement/v1", subject: [{ name: `ghcr.io/${REPO}/${card.name}`, digest: { sha256: digest.slice(7) } }], predicateType: COPY, predicate: statementFor(card, maker, new Date()) });
+      const { digest } = readImage(card.image), signed = (digest: string, maker: Statement["maker"] = card.maker) => ({ _type: "https://in-toto.io/Statement/v1", subject: [{ name: `ghcr.io/${PLACE}/${card.name}`, digest: { sha256: digest.slice(7) } }], predicateType: COPY, predicate: statementFor(card, maker, new Date()) });
       const wants = { statement: "copy", digest, same: { name: card.name, use: card.use } } as const, rehearsal = wrongWith(signed(digest, { ...card.maker, rehearsal: true }), wants);
       assert.deepEqual(wrongWith(signed(digest), wants), []);
       if ("comparedBy" in card.maker) assert.deepEqual(rehearsal, []); else assert.notDeepEqual(rehearsal, [], "only people can rehearse");
