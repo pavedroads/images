@@ -16,7 +16,7 @@ defaults:
 jobs:
   # What every repository of ours goes through: nothing private, no workflow that a stranger could misuse, no link that leads nowhere.
   repository:
-    uses: pavedroads/workflows/.github/workflows/repository.yml@v1.0.0
+    uses: pavedroads/workflows/.github/workflows/repository.yml@v1.0.1
     permissions: {contents: read}
 
   tests:
