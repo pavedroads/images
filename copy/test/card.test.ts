@@ -25,6 +25,12 @@ describe("a card", () => {
     assert.deepEqual(readImage(`docker.io/library/nats:2.15.4-alpine@${D}`), { host: "registry-1.docker.io", repo: "library/nats", digest: D });
     assert.deepEqual(readName("public.ecr.aws/docker/library/nats:2.15.4-alpine"), { host: "public.ecr.aws", repo: "docker/library/nats", tag: "2.15.4-alpine" });
   });
+  test("another version under the old name is refused: it gets a card of its own", () => {
+    const postgres = java.replaceAll("java-25", "postgres-18").replace("gcr.io/distroless/java25-debian13:nonroot", "ghcr.io/cloudnative-pg/postgresql:18.7-202612210809-minimal-trixie");
+    assert.equal(readCard(postgres, "postgres-18").name, "postgres-18");
+    refused(postgres.replace(":18.7-", ":19.0-"), /postgres-18\.yaml: the card is about version 18, and ghcr\.io\/cloudnative-pg\/postgresql:19\.0-202612210809-minimal-trixie is another one/, "postgres-18");
+    refused(java.replace("java25", "java26"), /the card is about version 25/);
+  });
   test("A word that nobody knows", () => refused(java.replace("use: base", "use: runtime"), /java-25\.yaml:6: use: runtime does not exist\. Use base, tool, as-is\./));
   test("Only a tag", () => refused(java.replace(`@${D}`, ""), /java-25\.yaml:7: image: name it with its digest, or somebody else can change what we copy\./));
   test("With a day", () => refused(java.replace("ends: 2027-09 ", "ends: 2027-09-30 "), /java-25\.yaml:10: ends: the month its maker stops mending it, such as 2027-09\. With a day in it, Dependabot skips/));
@@ -48,11 +54,11 @@ describe("a card", () => {
   });
   test("a second place that is no second one is refused", () => {
     refused(unsigned("sameAs: gcr.io/distroless/java25-debian13:nonroot"), /sameAs: gcr\.io is where the image comes from, so it is no second place.*comparedBy/);
-    const hub = unsigned("sameAs: mirror.gcr.io/moby/buildkit:v1").replace(/^image: .*$/m, `image: docker.io/moby/buildkit:v1@${D}`);
-    refused(hub, /sameAs: mirror\.gcr\.io only follows Docker Hub, so it is no second place/);
-    refused(hub.replace("mirror.gcr.io", "docker.io"), /docker\.io is where the image comes from/);
-    refused(hub.replace("mirror.gcr.io/moby/buildkit:v1", "ghcr.io/moby/buildkit"), /write registry\/name:tag/);
-    assert.deepEqual(readCard(hub.replace("mirror.gcr.io", "ghcr.io"), "java-25").maker, { sameAs: "ghcr.io/moby/buildkit:v1" });
+    const hub = unsigned("sameAs: mirror.gcr.io/moby/buildkit:v1").replace("java-25", "buildkit").replace(/^image: .*$/m, `image: docker.io/moby/buildkit:v1@${D}`);
+    refused(hub, /sameAs: mirror\.gcr\.io only follows Docker Hub, so it is no second place/, "buildkit");
+    refused(hub.replace("mirror.gcr.io", "docker.io"), /docker\.io is where the image comes from/, "buildkit");
+    refused(hub.replace("mirror.gcr.io/moby/buildkit:v1", "ghcr.io/moby/buildkit"), /write registry\/name:tag/, "buildkit");
+    assert.deepEqual(readCard(hub.replace("mirror.gcr.io", "ghcr.io"), "buildkit").maker, { sameAs: "ghcr.io/moby/buildkit:v1" });
   });
   test("an unsigned image in one place whose digest moved while the two names stayed", () => {
     const moved = unsigned(`comparedBy: {elin-berg: ${FIRST}, daniel-cho: ${FIRST}}`).replace(D, "sha256:" + "f".repeat(64));
