@@ -2,7 +2,7 @@
 
 The approved base images and tools, and our signed copies of them.
 
-Every app stands on an image that strangers made. Here is the short list of those we may use: one small file for each, a card. A workflow checks who made the image, copies it byte for byte into our own registry, and signs that it is our copy. Builds and clusters take these copies and nothing else.
+Every app stands on an image that strangers made. Here is the short list of those we may use: one small file for each, a card. A workflow checks who made the image, copies it byte for byte into our own registry, and signs that it is our copy. Builds and clusters take these copies and nothing else: that is the aim. Today the clusters still start many images that have no card yet.
 
 | You want to | Go to |
 |---|---|
@@ -20,17 +20,17 @@ $ gh attestation verify oci://ghcr.io/pavedroads/images/node-26@sha256:1999add58
     --predicate-type https://pavedroads.dev/evidence/copy/v1
 ```
 
-To look at an image yourself you need Docker and Node 26. This changes nothing:
+To look at an image yourself you need Docker and Node 26, and for a Java base also a Java kit (JDK), 21 or newer. This changes nothing:
 
 ```console
 $ npm ci && npm test
-$ copy/try/make.sh && node copy/look.ts node-26
+$ node copy/look.ts node-26
 good    node-26: signer keyless@distroless.iam.gserviceaccount.com, issuer https://accounts.google.com
 ```
 
 ## How a copy comes out
 
-There are no versions here: `main` is the truth. When a card on `main` has no signed copy yet, the workflow [`copy`](.github/workflows/copy.yml) makes one within a few minutes. It also looks every morning.
+There are no versions here: `main` is the truth. When a card on `main` has no signed copy yet, the workflow [`copy`](.github/workflows/copy.yml) makes one within a few minutes, and tells Pave, so that the apps on it hear of it. It also looks every morning, and catches up on what a broken run left undone.
 
 - The name of a copy is its day, such as `2026.12.25`, and a second one on that day ends in `-2`. A name is never moved, and no copy is deleted.
 - Only this workflow on `main` can sign. So a strange image under our name is worth nothing: whoever checks it finds no signature of ours.

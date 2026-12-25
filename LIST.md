@@ -1,6 +1,7 @@
 # The images we may use
 
-An image that nobody of us made starts nowhere, unless it has a card here. No build stands on it, and no cluster takes it.
+An image that nobody of us made starts nowhere, unless it has a card here. No build stands on it, and no cluster takes it. That is the aim: today the clusters still start many images that have no card yet ([task 3.5](openspec/changes/approve-the-bases/tasks.md)).
+
 You miss one? [Ask for it](https://github.com/pavedroads/images/issues/new/choose) with the form "a wish", or [add it yourself](add-an-image.md).
 
 An app names our copy: `ghcr.io/pavedroads/images/node-26:2026.12.25@sha256:...`. The tag is the day of the copy, and the digest decides.
@@ -33,7 +34,7 @@ Nobody who knows the law has read the licences yet.
 
 `barman-cloud`, `nats-box` and `nats-exporter`. Their makers sign nothing and publish in one place. So two people read the digest on two networks, and each writes its first twelve letters into the card. That shows only that nobody changed the image on the way to us. It says nothing about the maker.
 
-On 25 December 2026 a program read the three digests on two networks, one at home and one at GitHub, and saw the same. The two people in the cards are invented, like our whole example company. So this was a rehearsal, and our signed statement says so. **No real person has compared them yet.**
+On 25 December 2026 a program read the three digests on two networks, one at home and one at GitHub, and saw the same. The two people in the cards are invented, like our whole example company. So this was a rehearsal, and our signed statement says so. **No real person has compared them yet.** The mark goes away when both names on a card are real accounts of ours, or one is, and the other place says `no second person`.
 
 ## Turned down, and why
 

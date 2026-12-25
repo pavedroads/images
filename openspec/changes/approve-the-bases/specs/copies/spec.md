@@ -59,7 +59,7 @@ The name of a copy SHALL be its day, such as `2026.12.24`, and a second one on t
 
 ### Requirement: The apps hear of it at once
 
-When a copy is signed, the run SHALL tell Pave, and Pave starts Dependabot in each app on it (`pave/clock`). Dependabot's own look every working day finds what was missed.
+When a copy is signed, the run SHALL tell Pave, and Pave starts Dependabot in each app on it (`pave/clock`). When a run breaks after it signed, the next one tells it. Dependabot's own look every working day finds what was missed.
 
 #### Scenario: Twenty minutes past six
 

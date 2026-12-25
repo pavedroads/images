@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Plays the Java kit for a test, so that the tests need none. With $NO_JAVA_KIT there is none.
+[ -z "$NO_JAVA_KIT" ] || { echo "javac: command not found" >&2; exit 127; }

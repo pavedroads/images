@@ -6,7 +6,7 @@ import { checkFile, wrongWith } from "@pavedroads/specs";
 import { parse } from "yaml";
 import { readCard, readImage } from "../card.ts";
 import { statementFor } from "../copy.ts";
-import { COPY, REPO } from "../ours.ts";
+import { COPY, REPO, type Statement } from "../ours.ts";
 import { cards } from "../page.ts";
 
 const specs = (file: string): string => readFileSync(`node_modules/@pavedroads/specs/${file}`, "utf8");
@@ -29,11 +29,12 @@ describe("the contract image-file", () => {
 });
 
 describe("the contract evidence/copy", () => {
-  // The word `rehearsal` in `maker` is not in the contract yet. We asked for it on 25 December 2026.
   for (const card of cards()) {
-    test(`what we sign about ${card.name} fits it`, () => {
-      const { digest } = readImage(card.image), signed = (digest: string) => ({ _type: "https://in-toto.io/Statement/v1", subject: [{ name: `ghcr.io/${REPO}/${card.name}`, digest: { sha256: digest.slice(7) } }], predicateType: COPY, predicate: statementFor(card, card.maker, new Date()) });
-      assert.deepEqual(wrongWith(signed(digest), { statement: "copy", digest, same: { name: card.name, use: card.use } }), []);
+    test(`what we sign about ${card.name} fits it, as two readings and as a rehearsal`, () => {
+      const { digest } = readImage(card.image), signed = (digest: string, maker: Statement["maker"] = card.maker) => ({ _type: "https://in-toto.io/Statement/v1", subject: [{ name: `ghcr.io/${REPO}/${card.name}`, digest: { sha256: digest.slice(7) } }], predicateType: COPY, predicate: statementFor(card, maker, new Date()) });
+      const wants = { statement: "copy", digest, same: { name: card.name, use: card.use } } as const, rehearsal = wrongWith(signed(digest, { ...card.maker, rehearsal: true }), wants);
+      assert.deepEqual(wrongWith(signed(digest), wants), []);
+      if ("comparedBy" in card.maker) assert.deepEqual(rehearsal, []); else assert.notDeepEqual(rehearsal, [], "only people can rehearse");
       assert.notDeepEqual(wrongWith(signed("sha256:" + "0".repeat(64)), { statement: "copy", digest }), []);
     });
   }

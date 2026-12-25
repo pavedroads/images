@@ -24,6 +24,10 @@ afterEach(async () => {
   process.env.PATH = before.PATH;
 });
 
+const both = (amd64: object, arm64: object): Card => {
+  const [one, other] = [amd64, arm64].map((start, k) => maker.image(REPO, { layers: [`${k}`], arch: k ? "arm64" : "amd64", start }));
+  return { ...java({}), image: `gcr.io/${REPO}:nonroot@${maker.index(REPO, [{ digest: one!, platform: { os: "linux", architecture: "amd64" } }, { digest: other!, platform: { os: "linux", architecture: "arm64" } }])}` };
+};
 const world = (blocked = ""): World => ({ open: () => maker.registry, cosign: async () => ({ ok: true, said: "" }), accounts: async () => "", blocked: async () => blocked });
 const java = (start: object, use = "base"): Card => ({ name: "java-25", use, ends: "2027-09", image: `gcr.io/${REPO}:nonroot@${maker.image(REPO, { layers: ["java"], start })}`, maker: { signer: "a@b.example", issuer: "https://accounts.google.com" } });
 
@@ -37,9 +41,7 @@ describe("a new base is tried and looked at before we sign", () => {
     await look(java({}, "as-is"), world());
   });
   test("one machine of an image that starts as root is enough for a no", async () => {
-    const good = maker.image(REPO, { layers: ["a"], start: { User: "65532" } }), bad = maker.image(REPO, { layers: ["b"], arch: "arm64" });
-    const image = maker.index(REPO, [{ digest: good, platform: { os: "linux", architecture: "amd64" } }, { digest: bad, platform: { os: "linux", architecture: "arm64" } }]);
-    await assert.rejects(look({ ...java({}), image: `gcr.io/${REPO}@${image}` }, world()), /starts as root/);
+    await assert.rejects(look(both({ User: "65532" }, {}), world()), /starts as root/);
   });
   test("It does not start", async () => {
     Object.assign(process.env, { SAYS: "", ENDS: "1" });
@@ -59,7 +61,25 @@ describe("a new base is tried and looked at before we sign", () => {
   test("a base with a shell is refused", async () => {
     mkdirSync(`${files}/bin`);
     writeFileSync(`${files}/bin/sh`, "");
-    await assert.rejects(look(java({ User: "65532" }), world()), /java-25 is not copied: it brings the shell .*bin\/sh/);
+    await assert.rejects(look(java({ User: "65532" }), world()), /java-25 is not copied: it brings the shell .*bin\/sh \(linux\/amd64\)/);
+  });
+  test("a shell on one machine is enough for a no, also when the look runs on another one", async t => {
+    const nobody = { User: "65532" }, arm = `${files}-arm64`;
+    t.after(() => rmSync(arm, { recursive: true }));
+    mkdirSync(`${arm}/bin`, { recursive: true });
+    await look(both(nobody, nobody), world());
+    writeFileSync(`${arm}/bin/busybox`, "");
+    await assert.rejects(look(both(nobody, nobody), world()), /it brings the shell .*bin\/busybox \(linux\/arm64\)/);
+  });
+  test("a base that holds nothing for our machines is refused", async () => {
+    const other = maker.image(REPO, { layers: ["a"], arch: "s390x", start: { User: "65532" } });
+    await assert.rejects(look({ ...java({}), image: `gcr.io/${REPO}@${other}` }, world()), /it holds nothing for linux\/amd64 or linux\/arm64/);
+  });
+  test("a Java base needs a Java kit here, and the message says so", async t => {
+    t.after(() => { delete process.env.NO_JAVA_KIT; });
+    process.env.NO_JAVA_KIT = "yes";
+    await assert.rejects(look(java({ User: "65532" }), world()), /our tiny Java program was not made, so we can't try it\. That needs a Java kit \(JDK\), 21 or newer, on this computer\. It said: javac: command not found/);
+    await look({ ...java({ User: "65532" }), name: "node-26" }, world());
   });
   test("a base for a language without a tiny program is refused", async () => {
     await assert.rejects(look({ ...java({ User: "65532" }), name: "ruby-4" }, world()), /nobody has read its licence/);

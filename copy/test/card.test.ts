@@ -58,9 +58,11 @@ describe("a card", () => {
     const card = readCard(unsigned(`comparedBy: {elin-berg: ${FIRST}, daniel-cho: ${FIRST}}   # the same digest, from two networks`), "java-25");
     assert.deepEqual(card.maker, { comparedBy: { "elin-berg": FIRST, "daniel-cho": FIRST } });
     assert.deepEqual(readCard(unsigned(`comparedBy: {a-real-account: ${FIRST}, no second person: ${FIRST}}`), "java-25").maker, { comparedBy: { "a-real-account": FIRST, "no second person": FIRST } });
-    refused(unsigned("comparedBy: [elin-berg, daniel-cho]"), /two names, and behind each the first twelve letters/);
+    refused(unsigned("comparedBy: [elin-berg, daniel-cho]"), /two names as on GitHub, in lower case, and behind each the first twelve letters/);
     refused(unsigned(`comparedBy: {elin-berg: ${FIRST}}`), /two names/);
     refused(unsigned(`comparedBy: {elin-berg: ${FIRST}, elin-berg: ${FIRST}}`), /two names/);
+    refused(unsigned(`comparedBy: {a-real-account: ${FIRST}, A-Real-Account: ${FIRST}}`), /two names as on GitHub, in lower case/);
+    refused(unsigned(`comparedBy: {elin-berg: ${FIRST}, one more person: ${FIRST}}`), /two names as on GitHub/);
   });
   test("a second place that is no second one is refused", () => {
     refused(unsigned("sameAs: gcr.io/distroless/java25-debian13:nonroot"), /sameAs: gcr\.io is where the image comes from, so it is no second place.*comparedBy/);
@@ -68,7 +70,11 @@ describe("a card", () => {
     refused(hub, /sameAs: mirror\.gcr\.io only follows Docker Hub, so it is no second place/, "buildkit");
     refused(hub.replace("mirror.gcr.io", "docker.io"), /docker\.io is where the image comes from/, "buildkit");
     refused(hub.replace("mirror.gcr.io/moby/buildkit:v1", "ghcr.io/moby/buildkit"), /write registry\/name:tag/, "buildkit");
+    refused(hub.replace("mirror.gcr.io/moby/buildkit:v1", "ghcr.io/pavedroads/images/buildkit:2026.12.25"), /sameAs: ghcr\.io\/pavedroads holds our own copies, so it is no second place/, "buildkit");
     assert.deepEqual(readCard(hub.replace("mirror.gcr.io", "ghcr.io"), "buildkit").maker, { sameAs: "ghcr.io/moby/buildkit:v1" });
+  });
+  test("our own copy is never where an image comes from", () => {
+    refused(java.replace("gcr.io/distroless/java25-debian13:nonroot", "ghcr.io/pavedroads/images/java-25:2026.12.25"), /java-25\.yaml:7: image: ghcr\.io\/pavedroads holds our own copies\. Name the place where its maker puts it/);
   });
   test("an unsigned image in one place whose digest moved while the two names stayed", () => {
     const moved = unsigned(`comparedBy: {elin-berg: ${FIRST}, daniel-cho: ${FIRST}}`).replace(D, "sha256:" + "f".repeat(64));

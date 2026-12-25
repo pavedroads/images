@@ -14,6 +14,11 @@ defaults:
   run: {shell: bash}
 
 jobs:
+  # What every repository of ours goes through: nothing private, no workflow that a stranger could misuse, no link that leads nowhere.
+  repository:
+    uses: pavedroads/workflows/.github/workflows/repository.yml@v1.0.0
+    permissions: {contents: read}
+
   tests:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -39,7 +44,6 @@ jobs:
         with: {persist-credentials: false, fetch-depth: 2}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: {node-version: 26.15.1, package-manager-cache: false}
-      - run: copy/try/make.sh
       - name: Look at each image whose card changed, and at all of them when a program changed
         run: |
           cards='*.yaml'

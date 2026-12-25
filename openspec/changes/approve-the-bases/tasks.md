@@ -3,7 +3,7 @@
 ## 1. Try what nobody has tried
 
 - [x] 1.1 Copy `java-25`, the first image that `workflows` waits for, with a first form of the workflow on `main`: check its maker, copy, sign as our copy, read it back without a sign-in. Compare the digest with the maker's, see that our statement names `images`, `main` and the `use`, and write down whether its maker's signature came along. If a new package is private at first, an owner opens it by hand, once for each image: find that out before group 3.
-  - Seen on 25 December 2026, for thirteen images: the digest is the maker's, our statement names `images`, `main` and the `use`. The maker's signature does not come along, and stays at the address that our statement names. A new package is private at first.
+  - Seen on 25 December 2026, for thirteen images: the digest is the maker's, our statement names `images`, `main` and the `use`. The maker's signature does not come along, and stays at the address that our statement names. The new packages were private at first, and an owner opened them. Later that night new ones in two other repositories were public from their first push.
 - [ ] 1.2 Let Pave's App start Dependabot in one of our repositories through the API. See that the pull request moves one line, and that it comes within ten minutes.
   - Open: it needs Pave's App.
 - [ ] 1.3 Build `debian-13` twice on one day, for two kinds of machine. Compare the layers: one above Debian's in each. Compare the packages: the same list twice.
@@ -16,7 +16,7 @@
 - [ ] 2.1 Write the files for `java-25`, `node-26`, `debian-13` and the tools of the shared build, because `workflows` waits for them. Then write one for each image that the clusters start. The check of `specs/image-file` passes for all.
   - Open: the thirteen that are there pass the check. `debian-13` and the rest of what the clusters start are missing.
 - [ ] 2.2 Write the check for a new image, in one run with `repository.yml`, so that a red one holds the merge up. A licence that forbids a public copy, a base that starts as root, a line with `latest` and a file without a digest are each refused.
-  - Open: all four are refused, and so are a wrong signer and a changed digest. `repository.yml` has no version yet that we could call, and no setting holds a merge up yet.
+  - Open: all four are refused, and so are a wrong signer and a changed digest. `repository.yml` runs beside this check. But `main` has no rule yet, so a red one holds nothing up: `org` has to set it.
 - [ ] 2.3 Write what was turned down, why, and what to use instead into one plain file, `turned-down.yaml`. With `pave/portal-pages`, see it on the page of the list in the portal, beside what is on it and a link to our form "a wish". Test it later with a person from another team who wants Python: they find the answer without help.
   - Open: what was turned down stands on the page `LIST.md`, with why and what to use instead. The file for the portal is not written yet.
 - [ ] 2.4 Let Dependabot move one digest, then change the signer in the same pull request. With `guardrails/approval`, see that the first goes in, and that the second waits for Security.
@@ -41,7 +41,7 @@
 - [ ] 3.6 Sign a strange image from a branch, and push another one by hand under our name. See that `workflows/base-lock` refuses both. Let Dependabot move a line of the copy workflow, change one of the programs it runs, and see that both wait for two readers besides the writer, one from Security (`guardrails/approval`).
   - Open: a strange thing that was signed from a branch is refused when the check names `main`, and believed when it names only our repository. `workflows/base-lock` was not asked yet.
 - [ ] 3.7 Tell Pave about a new copy of `node-26`, on which the five apps of the demo stand. See that each has a pull request within ten minutes. Leave one out on purpose, and see that it has one after Dependabot's next look.
-  - Open: the run leaves its request for Pave. Nobody has read it yet.
+  - Open: each run on `main` leaves its request for Pave, with every copy of the last 26 hours. Pave knows the word `copy` and does nothing with it yet.
 - [ ] 3.8 Let Porthos look inside the run as soon as it has a version. Until then the run says "not looked". A base with a serious flaw that the last copy did not have is refused, and one with an old flaw goes through.
   - Open: the run says "not looked", because Porthos has no version yet.
 
