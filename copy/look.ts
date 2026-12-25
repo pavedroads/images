@@ -101,7 +101,7 @@ if (import.meta.main) {
       complain(name, why);
     }
   }
-  if (good.length > 0) say("not looked Porthos has no version yet, so nobody has looked for known flaws in these");
+  if (good.length > 0) say("not looked for known flaws in these: Porthos, our scanner, has no version yet that could be asked here. It looks at every base each day at 05:00");
   // Words of strangers' registries stand in it, so it is a block of code: nothing in it is a link.
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `~~~text\n${said.join("\n").replaceAll("~~~", "")}\n~~~\n`);
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `names=${JSON.stringify(good)}\nrefused=${JSON.stringify(refused)}\n`);
