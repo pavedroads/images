@@ -4,7 +4,7 @@ name: barman-cloud
 owner: platform
 purpose: Sends copies of a database away
 use: as-is
-image: ghcr.io/cloudnative-pg/plugin-barman-cloud-sidecar:v0.16.0@sha256:c669259e20ed1e11fad821f735c396c19d929985aa05b9544b13ecc8b5a386d0
+image: ghcr.io/cloudnative-pg/plugin-barman-cloud-sidecar:v0.15.0@sha256:06c78deca670525daa35fb1e5323159092785d11cf87b86217bdd5c679a41a84
 comparedBy: {elin-berg: c669259e20ed, daniel-cho: c669259e20ed}   # rehearsal: two invented people. No real person has compared it yet
 # The month is a guess, because its maker names none.
 ends: 2027-06
