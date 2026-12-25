@@ -30,6 +30,7 @@ export function readCard(text: string, file: string): Card {
   const name = is("name", v => v === file && /^[a-z0-9][a-z0-9.-]{0,39}$/.test(v), v => `name: ${v || "nothing"}. It has to be the name of the file.`);
   const use = is("use", v => ["base", "tool", "as-is"].includes(v), v => `use: ${v} does not exist. Use base, tool, as-is.`);
   const image = is("image", v => /@sha256:[0-9a-f]{64}$/.test(v), () => "image: name it with its digest, or somebody else can change what we copy.");
+  is("image", v => !v.startsWith(OURS), () => "image: ghcr.io/pavedroads holds our own copies. Name the place where its maker puts it.");
   const place = readImage(image), version = lines.has("build") ? undefined : name.match(/-(\d+)$/)?.[1];
   if (version && !new RegExp(`(^|\\D)${version}(\\D|$)`).test(image.split("@")[0]!)) {
     throw new Error(`${file}.yaml: the card is about version ${version}, and ${image.split("@")[0]} is another one. A new version gets a card of its own, so that nobody moves to it unseen.`);
@@ -40,6 +41,8 @@ export function readCard(text: string, file: string): Card {
   return { name, use, image, ends, maker: readMaker(key => lines.get(key)?.value, `${file}.yaml`, place) };
 }
 
+/** What lies here is our own copy, so it proves nothing about the image that it was made of. */
+const OURS = "ghcr.io/pavedroads/";
 /** These only follow Docker Hub. When somebody changes an image there, they change with it. */
 const MIRRORS = ["mirror.gcr.io", "registry-1.docker.io", "index.docker.io", "registry.hub.docker.com"];
 
@@ -53,8 +56,9 @@ function readMaker(value: (key: string) => string | undefined, file: string, pla
     return { key };
   }
   if (sameAs) {
-    const second = sameAs.split("/")[0]!, no = door(second) === place.host ? "is where the image comes from" : MIRRORS.includes(second) ? "only follows Docker Hub" : undefined;
-    if (no) throw new Error(`${file}: sameAs: ${second} ${no}, so it is no second place. Is there no other one that the maker fills? Then two people compare the digest: comparedBy.`);
+    const second = sameAs.split("/")[0]!;
+    const no = sameAs.startsWith(OURS) ? "ghcr.io/pavedroads holds our own copies" : door(second) === place.host ? `${second} is where the image comes from` : MIRRORS.includes(second) ? `${second} only follows Docker Hub` : undefined;
+    if (no) throw new Error(`${file}: sameAs: ${no}, so it is no second place. Is there no other one that the maker fills? Then two people compare the digest: comparedBy.`);
     readName(sameAs);
     return { sameAs };
   }
@@ -74,10 +78,10 @@ export function keyFile(line: string, file = "the card"): string {
 
 /** `{elin-berg: c669259e20ed, daniel-cho: c669259e20ed}`: who read which digest. So a new digest needs both again. */
 function readTwo(text: string, file: string, digest: string): Record<string, string> {
-  const inside = text.match(/^\{(.*)\}$/)?.[1]?.split(",").map(one => one.match(/^ *([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+)*): *["']?([0-9a-f]{12})["']? *$/)?.slice(1)) ?? [];
+  const inside = text.match(/^\{(.*)\}$/)?.[1]?.split(",").map(one => one.match(/^ *(no second person|[a-z0-9]+(?:-[a-z0-9]+)*): *["']?([0-9a-f]{12})["']? *$/)?.slice(1)) ?? [];
   const two = Object.fromEntries(inside.map(one => one ?? ["", ""])), names = Object.keys(two), first = digest.slice(7, 19);
   if (inside.length !== 2 || names.length !== 2 || names.includes("")) {
-    throw new Error(`${file}: comparedBy: two names, and behind each the first twelve letters of the digest they read, such as {elin-berg: ${first}, daniel-cho: ${first}}.`);
+    throw new Error(`${file}: comparedBy: two names as on GitHub, in lower case, and behind each the first twelve letters of the digest they read, such as {elin-berg: ${first}, daniel-cho: ${first}}.`);
   }
   const late = names.filter(name => two[name] !== first);
   if (late.length > 0) throw new Error(`${file}: the digest begins with ${first} now, and ${late.join(" and ")} compared another one. Both read it again, from two networks, before we copy it.`);

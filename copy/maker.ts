@@ -2,7 +2,7 @@
 import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { promisify } from "node:util";
-import { type Card, type Maker, type Place, keyFile, readImage, readName } from "./card.ts";
+import { type Card, type Maker, NOBODY, type Place, keyFile, readImage, readName } from "./card.ts";
 import { type Descriptor, Registry } from "./registry.ts";
 
 /** What the maker's check asks of the world, so that a test can play it. */
@@ -27,8 +27,9 @@ export async function knowMaker(card: Card, { open, cosign, accounts }: World = 
     // The two have read it before (readCard holds their letters against the digest). Here the maker's own name has to lead to it too.
     const { host, repo, tag } = readName(card.image.split("@")[0]!), there = (await open(host).document(repo, tag)).digest;
     if (there !== place.digest) throw new Error(`${name} is not copied: ${card.image.split("@")[0]} is ${there} now, and the card says ${place.digest}.`);
-    const real = [...(await accounts()).matchAll(/^([A-Za-z0-9-]+):/gm)].map(([, account]) => account);
-    return Object.keys(maker.comparedBy).some(person => real.includes(person)) ? maker : { ...maker, rehearsal: true };
+    const real = people(await accounts()), names = Object.keys(maker.comparedBy), [one, other] = names.map(name => (name === NOBODY ? NOBODY : real.get(name)));
+    if (one && one === other) throw new Error(`${name} is not copied: ${names.join(" and ")} are two accounts of one person. In place of the second name write: ${NOBODY}.`);
+    return one && other ? maker : { ...maker, rehearsal: true };
   }
   if ("key" in maker) {
     const { ok, said } = await cosign(["verify", "--key", "env://KEY", card.image], keyFile(maker.key));
@@ -42,6 +43,20 @@ export async function knowMaker(card: Card, { open, cosign, accounts }: World = 
     if (!ok) throw new Error(`${name} is not copied: its card names the signer ${maker.signer}, and ${whoElse(said)}.`);
   }
   return maker;
+}
+
+/**
+ * Who stands behind each real account in `org/accounts.yaml`: `name: number`, or `name: {number: ..., person: ...}` for a second account of somebody.
+ * A line that we can't read stops us, so nobody counts as real, or as somebody else, by mistake.
+ */
+export function people(list: string): Map<string, string> {
+  const found = new Map<string, string>();
+  for (const line of list.toLowerCase().split("\n").filter(one => !/^\s*(#.*)?$/.test(one))) {
+    const [, name, more] = line.match(/^([a-z0-9-]+): *(?:\d+|\{([^{}]*)\}) *(?:#.*)?$/) ?? [], parts = more?.split(",").map(one => one.trim()) ?? [];
+    if (!name || parts.some(one => !/^(number: *\d+|person: *[a-z0-9-]+)$/.test(one))) throw new Error(`org/accounts.yaml can't be read, so we don't know who is real, and nothing is copied: ${line.trim()}`);
+    found.set(name, parts.find(one => one.startsWith("person:"))?.slice(7).trim() ?? name);
+  }
+  return found;
 }
 
 /**

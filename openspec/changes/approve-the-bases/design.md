@@ -34,12 +34,15 @@ Every app stands on an image that somebody else made, and so do our databases an
 
 **Porthos looks inside the run,** in its published version and in a job that can't sign. So no run needs a token for another repository. It signs nothing here, because `ready` is about an app. The run may say no in public, because no app of ours stands on that image yet.
 
-**Pave tells the apps.** The run leaves `pave-request.json` with the word `copy`, and Pave starts Dependabot in each app through GitHub's API, which can do that since 15 December 2026.
+**Pave tells the apps.** The run leaves `pave-request.json` with the word `copy`, and Pave starts Dependabot in each app through GitHub's API, which can do that since 15 December 2026. Each run on `main` names every copy that was signed in the last 26 hours, not only its own, so one that a broken run signed is not forgotten. Pave reads green runs only. So a refused card opens an issue and leaves the run green, or it would hide the new copies of all others.
+
+**No answer is not a no.** When GitHub does not say clearly whether our signed copy is there, the run copies, signs and tells nothing about that image, and ends red. A guess would sign a second time, or keep a copy from the apps.
 
 ## Risks / Trade-offs
 
 - [The maker is broken into] → Its signature is real, and our copy is bad the same day. What helps: an app reaches only what its file names, a release starts with 10%, and Security takes the base off, or blocks that one day in `guardrails/blocked.yaml`.
 - [Whoever may write here can push any image under our name, from any branch] → Only a signature from `main` counts, so every check names the workflow and `main`, never the repository alone, and Porthos compares the names with Git every day.
+- [Until `org` guards `main` of this repository, one person alone can change what gets our signature] → The pages say so. The rule is a line in `org`, and it comes before anybody else may write here.
 - [One part of a cluster brings many images, and some start more by themselves] → Each needs a file, or it does not start. They move together with their part in `clusters`, not by Dependabot here.
 - [A public copy makes us a distributor] → We read each licence before the yes. Somebody who knows the law should read the first ones.
 - [A new base breaks an app] → Each app tests it in its own pull request.
@@ -47,7 +50,7 @@ Every app stands on an image that somebody else made, and so do our databases an
 
 ## Not tried yet
 
-- One whole copy with the look of Porthos in it. Everything else was seen on 25 December 2026: check, try, copy, sign, read back without a sign-in. A new package is private at first, until an owner opens it once.
+- One whole copy with the look of Porthos in it. Everything else was seen on 25 December 2026: check, try, copy, sign, read back without a sign-in. The thirteen packages were private at first, and an owner opened them. Since then our organisation allows public packages, and a new one is public from its first push: seen in two other repositories, not here yet.
 - Pave starting Dependabot through the API.
 - `debian-13` for two kinds of machine.
 - Which of the sixty their makers sign, and whether each licence allows a public copy.

@@ -1,5 +1,6 @@
 # Brings what others built into our own registry, and signs that it is our copy: of what, from whom, for which use.
-# Runs only from main, and main takes a change of this file only after two people have read it. So the signature says that the list was right.
+# Runs only from main. This is how it will be: main takes a change of this file only after two people have read it, so the signature says that the list was right.
+# Today main has no rule yet, so the signature says only that this workflow ran there. See task 2.2 in openspec/changes/approve-the-bases/tasks.md.
 name: copy
 on:
   push:
@@ -32,15 +33,16 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: {node-version: 26.15.1, package-manager-cache: false}
-      - run: copy/try/make.sh
       - name: Which images have no signed copy yet, and is each of them what its card says?
         id: look
         env: {GH_TOKEN: '${{ github.token }}'}
-        run: node copy/look.ts
+        # 3 means that a card was refused. That gets an issue below and leaves the run green, because Pave reads green runs only:
+        # one refused card would hide the new copies of all others from the apps. Everything else that goes wrong here makes the run red.
+        run: node copy/look.ts || [ $? = 3 ]
 
   copy:
     needs: look
-    # A card that was refused makes the job above red. The others are copied all the same.
+    # Also when the job above is red: the cards that it said yes to are copied all the same.
     if: ${{ !cancelled() && needs.look.outputs.names != '' && needs.look.outputs.names != '[]' }}
     strategy:
       fail-fast: false
@@ -88,7 +90,8 @@ jobs:
 
   tell:
     needs: [look, copy]
-    if: ${{ !cancelled() && needs.look.outputs.names != '' && needs.look.outputs.names != '[]' }}
+    # In every run on main, also when it copied nothing: the run before may have broken after it signed, and then nobody has heard of that copy yet.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -98,14 +101,13 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: {node-version: 26.15.1, package-manager-cache: false}
-      - name: Which new copies can everybody read now?
-        env: {GH_TOKEN: '${{ github.token }}', NAMES: '${{ join(fromJSON(needs.look.outputs.names), '' '') }}'}
-        run: |
-          read -ra names <<< "$NAMES"
-          node copy/tell.ts "${names[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Which copies of the last day can everybody read?
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: node copy/tell.ts | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Ask Pave to tell the apps
+        if: ${{ !cancelled() }}      # also when GitHub gave no clear answer about one of them
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: {name: pave-request, path: pave-request.json, if-no-files-found: ignore, retention-days: 7}
+        with: {name: pave-request, path: pave-request.json, if-no-files-found: ignore, overwrite: true, retention-days: 7}
 
   # The spec wants one issue that names both signers. This job may write issues and nothing else.
   issue:

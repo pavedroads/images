@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
 # Plays GitHub's command for a test.
-# "attestation verify" answers $SAID when it is asked for the signer in $SIGNED_BY, and says no otherwise, in the words of the real one.
+# "attestation verify" wants every argument that we lean on. Then it answers with $SAID, or with the statement of this image in the folder $SIGNED.
+# It says no when another signer than $SIGNED_BY is asked for, in the words of the real one. With $TROUBLE it is no help, for the image $TROUBLE_WITH or for all.
 # "issue" knows the open issues in $OPEN, and writes each new one into $NEW.
 case "$1 $2" in
   "attestation verify")
-    while [ "$1" != --cert-identity ]; do shift || exit 2; done
-    [ "$2" = "$SIGNED_BY" ] || { echo 'Error: verifying with issuer "sigstore.dev"' >&2; exit 1; }
+    if [[ -n "$TROUBLE" && "$3" == *"/$TROUBLE_WITH"* ]]; then echo "$TROUBLE" >&2; exit 1; fi
+    for must in "--bundle-from-oci" "--owner pavedroads" "--deny-self-hosted-runners" "--predicate-type https://pavedroads.dev/evidence/copy/v1" "--format json"; do
+      [[ " $* " == *" $must "* ]] || { echo "the test wants $must" >&2; exit 2; }
+    done
+    [[ " $* " == *" --cert-identity $SIGNED_BY "* ]] || { echo 'Error: verifying with issuer "sigstore.dev"' >&2; exit 1; }
+    [ -z "$SIGNED" ] || SAID=$(cat "$SIGNED/$(basename "${3%@*}").json" 2> /dev/null) || { echo "Error: no attestations found in the OCI registry." >&2; exit 1; }
     echo "$SAID" ;;
   "issue list") echo "$OPEN" ;;
   *) printf '%s\n' "$@" >> "$NEW"; echo https://github.com/pavedroads/images/issues/1 ;;

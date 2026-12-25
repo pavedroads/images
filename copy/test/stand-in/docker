@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
-# Plays docker for a test: says what the test wants to hear, and starts nothing.
-case $1 in
-  run) echo "$SAYS"; exit "${ENDS:-0}" ;;
-  create) echo box ;;
-  export) tar -c -C "$FILES" . ;;
+# Plays docker for a test, and starts nothing.
+# A tiny program says $SAYS. A box for a machine holds the files of $FILES, or of $FILES-<machine> where there is such a folder.
+# cosign finds that $MAKER signed, and wants to hear who vouches for it, as the real one does.
+case "$1 $*" in
+  run*" verify "*)
+    [[ " $* " == *" --certificate-oidc-issuer https://accounts.google.com "* ]] || { echo "Error: --certificate-oidc-issuer is missing" >&2; exit 1; }
+    [[ " $* " == *" --certificate-identity $MAKER "* ]] || { echo "Error: none of the expected identities matched what was in the certificate, got subjects [$MAKER]" >&2; exit 1; } ;;
+  run*) echo "$SAYS"; exit "${ENDS:-0}" ;;
+  create*) [[ "$*" =~ --platform\ linux/([a-z0-9]+)\  ]] || { echo "for which machine?" >&2; exit 1; }; echo "${BASH_REMATCH[1]}" ;;
+  export*) if [ -d "$FILES-$2" ]; then tar -c -C "$FILES-$2" .; else tar -c -C "$FILES" .; fi ;;
 esac

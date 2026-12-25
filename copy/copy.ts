@@ -4,7 +4,7 @@ import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { type Card, readCard, readImage } from "./card.ts";
 import { copyImage } from "./fill.ts";
 import { knowMaker } from "./maker.ts";
-import { REPO, type Statement, signedCopy } from "./ours.ts";
+import { REPO, type Statement, complain, signedCopy } from "./ours.ts";
 import { type Document, Missing, Registry } from "./registry.ts";
 
 const DAY = /^\d{4}\.\d\d\.\d\d(-\d+)?$/;
@@ -29,8 +29,8 @@ export async function nameFor(day: string, to: Registry, repo: string, doc: Docu
 /** What our signature says. The contract is `evidence/copy/v1` in `specs`. */
 export const statementFor = ({ name, use, image }: Card, maker: Statement["maker"], now: Date): Statement => ({ name, use, copyOf: image, maker, timestamp: now.toISOString() });
 
-if (import.meta.main) {
-  const name = process.argv[2] ?? "", { REGISTRY_USER: user, REGISTRY_TOKEN: password } = process.env;
+async function main(name: string): Promise<void> {
+  const { REGISTRY_USER: user, REGISTRY_TOKEN: password } = process.env;
   if (!user || !password) throw new Error("REGISTRY_USER and REGISTRY_TOKEN are not set");
   const card = readCard(readFileSync(`${name}.yaml`, "utf8"), name), { host, repo, digest } = readImage(card.image);
   const maker = await knowMaker(card), signed = await signedCopy(card);
@@ -40,4 +40,9 @@ if (import.meta.main) {
   writeFileSync("copy.json", JSON.stringify(statementFor(card, maker, now), null, 2));
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `image=ghcr.io/${ours}\ndigest=${digest}\nsigned=${signed ? "yes" : "no"}\n`);
   console.log(`ghcr.io/${ours}:${tag}@${digest} is ${card.image}${signed ? ", and it is signed already" : ""}`);
+}
+
+if (import.meta.main) {
+  const name = process.argv[2] ?? "";
+  await main(name).catch(error => { complain(name, (error as Error).message); process.exitCode = 1; });
 }

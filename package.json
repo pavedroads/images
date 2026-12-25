@@ -14,7 +14,7 @@
     "page": "node copy/page.ts"
   },
   "devDependencies": {
-    "@pavedroads/specs": "github:pavedroads/specs#6002f9cd86cda0d774ee09d84dd9e7fa80fd51fa",
+    "@pavedroads/specs": "github:pavedroads/specs#192f00ed08c7cc38a86ffc13a42a1c165bad554b",
     "@types/node": "26.6.12",
     "typescript": "7.1.2",
     "yaml": "2.9.1"
