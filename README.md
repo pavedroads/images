@@ -2,8 +2,40 @@
 
 The approved base images and tools, and our signed copies of them.
 
-One small file for each image that we did not make.
+Every app stands on an image that strangers made. Here is the short list of those we may use: one small file for each, a card. A workflow checks who made the image, copies it byte for byte into our own registry, and signs that it is our copy. Builds and clusters take these copies and nothing else.
 
-**Start with the spec.** [Why and what](openspec/changes/approve-the-bases/proposal.md), [how](openspec/changes/approve-the-bases/design.md), [what is done and what is not](openspec/changes/approve-the-bases/tasks.md). It was written first, and it is what we build against.
+| You want to | Go to |
+|---|---|
+| see what is on the list, and what was turned down | [The list](LIST.md) |
+| add an image, or understand a red check | [How to add an image](add-an-image.md) |
+| know why it is built this way | The spec: [why and what](openspec/changes/approve-the-bases/proposal.md), [how](openspec/changes/approve-the-bases/design.md), [what is done and what is not](openspec/changes/approve-the-bases/tasks.md). It was written first, and it is what we build against |
+
+## Try it in five minutes
+
+Anybody can check a copy, from any computer, with [GitHub's command](https://cli.github.com) and any account:
+
+```console
+$ gh attestation verify oci://ghcr.io/pavedroads/images/node-26@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661 \
+    --owner pavedroads --cert-identity https://github.com/pavedroads/images/.github/workflows/copy.yml@refs/heads/main \
+    --predicate-type https://pavedroads.dev/evidence/copy/v1
+```
+
+To look at an image yourself you need Docker and Node 26. This changes nothing:
+
+```console
+$ npm ci && npm test
+$ copy/try/make.sh && node copy/look.ts node-26
+good    node-26: signer keyless@distroless.iam.gserviceaccount.com, issuer https://accounts.google.com
+```
+
+## How a copy comes out
+
+There are no versions here: `main` is the truth. When a card on `main` has no signed copy yet, the workflow [`copy`](.github/workflows/copy.yml) makes one within a few minutes. It also looks every morning.
+
+- The name of a copy is its day, such as `2026.12.25`, and a second one on that day ends in `-2`. A name is never moved, and no copy is deleted.
+- Only this workflow on `main` can sign. So a strange image under our name is worth nothing: whoever checks it finds no signature of ours.
+- When a maker's signature is wrong, or a digest changed, nothing is copied. The apps keep what they have, and Platform gets an issue.
+
+What is not there yet stands in [the tasks](openspec/changes/approve-the-bases/tasks.md).
 
 This repository belongs to Platform. It is one of several that make up [Paved Roads](https://github.com/pavedroads), a small and complete example of a developer platform. Licence: [MIT](LICENSE).

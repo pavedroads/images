@@ -7,4 +7,5 @@ use: as-is
 image: docker.io/chrislusf/seaweedfs:4.59@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef
 signer: https://github.com/seaweedfs/seaweedfs/.github/workflows/container_release_unified.yml@refs/tags/4.59
 issuer: https://token.actions.githubusercontent.com
-ends: 2027-06   # a guess, its maker names no month
+# The month is a guess, because its maker names none.
+ends: 2027-06

@@ -1,0 +1,15 @@
+{
+  "barman-cloud": { "licence": "Apache-2.0 AND GPL-3.0-or-later", "read": "https://github.com/EnterpriseDB/barman/blob/master/LICENSE" },
+  "buildkit": { "licence": "Apache-2.0", "read": "https://github.com/moby/buildkit/blob/master/LICENSE" },
+  "cnpg": { "licence": "Apache-2.0", "read": "https://github.com/cloudnative-pg/cloudnative-pg/blob/main/LICENSE" },
+  "cosign": { "licence": "Apache-2.0", "read": "https://github.com/sigstore/cosign/blob/main/LICENSE" },
+  "java-25": { "licence": "GPL-2.0-only WITH Classpath-exception-2.0", "read": "https://openjdk.org/legal/gplv2+ce.html" },
+  "nats": { "licence": "Apache-2.0", "read": "https://github.com/nats-io/nats-server/blob/main/LICENSE" },
+  "nats-box": { "licence": "Apache-2.0", "read": "https://github.com/nats-io/nats-box/blob/main/LICENSE" },
+  "nats-exporter": { "licence": "Apache-2.0", "read": "https://github.com/nats-io/prometheus-nats-exporter/blob/main/LICENSE" },
+  "node-26": { "licence": "MIT", "read": "https://github.com/nodejs/node/blob/main/LICENSE" },
+  "postgres-18": { "licence": "PostgreSQL", "read": "https://www.postgresql.org/about/licence/" },
+  "rclone": { "licence": "MIT", "read": "https://github.com/rclone/rclone/blob/master/COPYING" },
+  "seaweedfs": { "licence": "Apache-2.0", "read": "https://github.com/seaweedfs/seaweedfs/blob/master/LICENSE" },
+  "syft": { "licence": "Apache-2.0", "read": "https://github.com/anchore/syft/blob/main/LICENSE" }
+}

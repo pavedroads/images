@@ -6,4 +6,5 @@ purpose: Figures of a topic
 use: as-is
 image: docker.io/natsio/prometheus-nats-exporter:0.20.3@sha256:4b8ddc1c86fec360b5cd3d5e1fbc6fb52bdafd5805bba3901cc52926538af255
 comparedBy: {elin-berg: 4b8ddc1c86fe, daniel-cho: 4b8ddc1c86fe}   # rehearsal: two invented people. No real person has compared it yet
-ends: 2027-06   # a guess, its maker names no month
+# The month is a guess, because its maker names none.
+ends: 2027-06

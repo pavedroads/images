@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Plays docker for a test: says what the test wants to hear, and starts nothing.
+case $1 in
+  run) echo "$SAYS"; exit "${ENDS:-0}" ;;
+  create) echo box ;;
+  export) tar -c -C "$FILES" . ;;
+esac

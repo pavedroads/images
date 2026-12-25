@@ -1,25 +1,27 @@
 // Looks at an image before we copy it, in a job that can neither write nor sign:
-// is its card right, do we know its maker, and for a base: does it start as 65532, has it no shell, does a tiny program run on it?
+// is its card right, does its licence allow a copy, do we know its maker, and for a base: does it start as 65532, has it no shell, does a tiny program run on it?
 //   node copy/look.ts                  every card without a signed copy of ours
 //   node copy/look.ts node-26 nats     only these, also when there is a copy. For a pull request
 import { execFile } from "node:child_process";
-import { appendFileSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync, readdirSync } from "node:fs";
 import { promisify } from "node:util";
 import { type Card, readCard, readImage } from "./card.ts";
-import { knowMaker } from "./maker.ts";
+import { licences, mustAllowCopies } from "./licence.ts";
+import { type World, knowMaker, world } from "./maker.ts";
 import { signedCopy } from "./ours.ts";
-import { type Descriptor, Registry } from "./registry.ts";
+import type { Descriptor, Registry } from "./registry.ts";
 
 const run = (program: string, args: string[]) => promisify(execFile)(program, args, { timeout: 300_000, maxBuffer: 256 * 1024 * 1024 });
 export const NOBODY_ELSE = "65532";
 
-/** How the image starts, for each machine it was built for. */
-export async function users(from: Registry, repo: string, digest: string): Promise<string[]> {
-  const top = (await from.document(repo, digest)).json, found: string[] = [];
+export type About = { user: string; licence: string | undefined };
+/** What the image says about itself, for each machine it was built for. */
+export async function about(from: Registry, repo: string, digest: string): Promise<About[]> {
+  const top = (await from.document(repo, digest)).json, found: About[] = [];
   const images = (top.manifests as Descriptor[] | undefined)?.filter(one => one.platform?.architecture !== "unknown").map(one => one.digest) ?? [digest];
   for (const image of images) {
-    const { config } = JSON.parse((await from.blob(repo, (await from.document(repo, image)).json.config.digest)).toString("utf8")) as { config?: { User?: string } };
-    found.push(config?.User || "root");
+    const { config } = JSON.parse((await from.blob(repo, (await from.document(repo, image)).json.config.digest)).toString("utf8")) as { config?: { User?: string; Labels?: Record<string, string> | null } };
+    found.push({ user: config?.User || "root", licence: config?.Labels?.["org.opencontainers.image.licenses"] });
   }
   return found;
 }
@@ -46,11 +48,12 @@ export async function mustStart(name: string, image: string): Promise<void> {
   if (said !== `hello from user ${NOBODY_ELSE}`) throw new Error(`${name} is not copied: our tiny program should say "hello from user ${NOBODY_ELSE}" on it. It said ${said}.`);
 }
 
-export async function look(card: Card): Promise<string> {
-  const { host, repo, digest } = readImage(card.image);
-  const maker = await knowMaker(card);
+export async function look(card: Card, it: World = world): Promise<string> {
+  const { host, repo, digest } = readImage(card.image), machines = await about(it.open(host), repo, digest);
+  for (const { licence } of machines) mustAllowCopies(card.name, licences()[card.name]?.licence, licence);
+  const maker = await knowMaker(card, it);
   if (card.use === "base") {
-    mustBeNobody(card.name, await users(new Registry(`https://${host}`), repo, digest));
+    mustBeNobody(card.name, machines.map(one => one.user));
     const box = (await run("docker", ["create", "--network", "none", card.image, "nothing"])).stdout.trim();
     try {
       mustHaveNoShell(card.name, (await promisify(execFile)("bash", ["-c", 'set -o pipefail; docker export "$1" | tar -t', "files", box], { maxBuffer: 256 * 1024 * 1024 })).stdout);
@@ -77,7 +80,6 @@ if (import.meta.main) {
       console.log(`::error title=${name}::${why.replaceAll("%", "%25").replaceAll("\n", "%0A")}`);
     }
   }
-  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `names=${JSON.stringify(good)}\n`);
-  writeFileSync("refused.json", JSON.stringify(refused, null, 2));
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `names=${JSON.stringify(good)}\nrefused=${JSON.stringify(refused)}\n`);
   if (refused.length > 0) process.exitCode = 1;
 }

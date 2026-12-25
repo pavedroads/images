@@ -7,4 +7,5 @@ use: base
 image: gcr.io/distroless/java25-debian13:nonroot@sha256:1824306a43ade0e23658a606e8b6bd4422778a5e5d437cfc7c4035dce32396ca
 signer: keyless@distroless.iam.gserviceaccount.com
 issuer: https://accounts.google.com
-ends: 2027-09   # a guess, its maker names no month
+# The month is a guess, because its maker names none.
+ends: 2027-09
