@@ -22,7 +22,7 @@ Before it is copied, an image SHALL pass the proof that its file names (`specs/i
 
 ### Requirement: Tried and looked at before we sign
 
-A tiny program SHALL start on every new base, as user 65532, and Porthos SHALL look at the image (`security-porthos/look`). There SHALL be no new copy when the program does not start, when a base for the four types has a shell, or when Porthos finds a serious flaw that the copy before did not have.
+A tiny program SHALL start on every new base, as user 65532, and Porthos SHALL look at the image (`security-scanning/look`). There SHALL be no new copy when the program does not start, when a base for the four types has a shell, or when Porthos finds a serious flaw that the copy before did not have.
 
 #### Scenario: It does not start
 

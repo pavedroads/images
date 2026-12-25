@@ -57,7 +57,7 @@
 ## 5. The end of a base
 
 - [ ] 5.1 Give a test base an end that is near, and move the clock of the test. See the issue for Platform, the pull requests after that, and the refusal on the first day of the next month.
-  - Open: Pave writes a card 90 days before the end (tested in `platform-pave`), and an image on a base that has ended gets no "ready" (tested in `security-porthos`). The requests that move the apps are not written yet.
+  - Open: Pave writes a card 90 days before the end (tested in `platform-pave`), and an image on a base that has ended gets no "ready" (tested in `security-scanning`). The requests that move the apps are not written yet.
 - [ ] 5.2 On that day, start the old app again on another machine and go back to the version before it. Both work, and the test shows it.
   - Open: not begun.
 - [ ] 5.3 With `platform-pave/portal-pages`, see the ends, what follows and the apps that still stand on each base on the page of the list. Compare it by hand with the Dockerfiles of all apps.
