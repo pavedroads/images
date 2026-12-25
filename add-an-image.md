@@ -71,11 +71,14 @@ Nothing is copied then, and the apps keep the copy they have.
 | You read | What to do |
 |---|---|
 | `its card names the signer ..., and it was signed by ...` | Somebody else signed it. Did the maker change their way of signing, and do they say so on their own pages? Then change `signer`, and Security reads it. If not, leave it, and tell Security |
-| `nobody signed it` | Most often the digest was changed by hand, and no such image exists. Take the digest from the maker again |
+| `its maker has no image with the digest ...` | Most often a letter was changed by hand. Take the digest from the maker again |
+| `nobody signed it` | The maker did not sign this one. Take another build, or look at their pages: perhaps they stopped signing |
+| `it starts as ...`, or `it brings the shell ...` | The maker has a second image for that, often called `nonroot`. Take its digest |
 | `the digest begins with ... now, and ... compared another one` | A new digest needs both people again. Each reads it on another network and writes the new letters |
 | `... so it is no second place` | Is there another registry that the maker fills? If not, two people compare the digest: `comparedBy` |
 | `... is sha256:..., and the card says sha256:...` | The two places differ. Often the second one is only late, so wait an hour. If it stays, tell Security |
 | `its licence is ...` | Take another image. Our copies are public, and this licence may forbid that |
+| `Security blocked this one image` | Take another build of it. The list is `blocked.yaml` in [guardrails](https://github.com/pavedroads/guardrails) |
 
 ## A new build of an image we have
 

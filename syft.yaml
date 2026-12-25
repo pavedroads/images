@@ -2,7 +2,7 @@ apiVersion: pavedroads.dev/v1
 kind: Image
 name: syft
 owner: platform
-purpose: Lists the parts of an image (Syft 1.58.0)
+purpose: Lists the parts of an image
 use: tool
 image: ghcr.io/anchore/syft:v1.58.0@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03
 sameAs: docker.io/anchore/syft:v1.58.0

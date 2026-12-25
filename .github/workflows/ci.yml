@@ -14,6 +14,21 @@ defaults:
   run: {shell: bash}
 
 jobs:
+  tests:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 26.15.1, package-manager-cache: false}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run types
+      - run: npm test
+
+  # A job of its own, so that a wrong card is refused by its own reason and not by a test.
   cards:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
@@ -24,9 +39,6 @@ jobs:
         with: {persist-credentials: false, fetch-depth: 2}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: {node-version: 26.15.1, package-manager-cache: false}
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run types
-      - run: npm test
       - run: copy/try/make.sh
       - name: Look at each image whose card changed, and at all of them when a program changed
         run: |

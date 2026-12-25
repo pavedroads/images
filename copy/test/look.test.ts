@@ -24,7 +24,7 @@ afterEach(async () => {
   process.env.PATH = before.PATH;
 });
 
-const world = (): World => ({ open: () => maker.registry, cosign: async () => ({ ok: true, said: "" }), accounts: async () => "" });
+const world = (blocked = ""): World => ({ open: () => maker.registry, cosign: async () => ({ ok: true, said: "" }), accounts: async () => "", blocked: async () => blocked });
 const java = (start: object, use = "base"): Card => ({ name: "java-25", use, ends: "2027-09", image: `gcr.io/${REPO}:nonroot@${maker.image(REPO, { layers: ["java"], start })}`, maker: { signer: "a@b.example", issuer: "https://accounts.google.com" } });
 
 describe("a new base is tried and looked at before we sign", () => {
@@ -46,6 +46,15 @@ describe("a new base is tried and looked at before we sign", () => {
     await assert.rejects(look(java({ User: "65532" }), world()), /java-25 is not copied: our tiny program should say "hello from user 65532" on it\. It said nothing/);
     Object.assign(process.env, { SAYS: "hello from user 0", ENDS: "0" });
     await assert.rejects(look(java({ User: "65532" }), world()), /It said hello from user 0/);
+  });
+  test("a digest that its maker does not have is refused", async () => {
+    const gone = "sha256:" + "0".repeat(64);
+    await assert.rejects(look({ ...java({ User: "65532" }), image: `gcr.io/${REPO}:nonroot@${gone}` }, world()), /java-25 is not copied: its maker has no image with the digest sha256:0+\. Was it changed by hand/);
+  });
+  test("a single day that Security blocked is refused, and the next one goes through", async () => {
+    const today = java({ User: "65532" }), list = `# a comment\n- ${today.image.split("@")[1]} # R-1093\n`;
+    await assert.rejects(look(today, world(list)), /java-25 is not copied: Security blocked this one image/);
+    await look(java({ User: "65532", Labels: { day: "the next one" } }), world(list));
   });
   test("a base with a shell is refused", async () => {
     mkdirSync(`${files}/bin`);

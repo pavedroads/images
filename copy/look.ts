@@ -1,5 +1,5 @@
 // Looks at an image before we copy it, in a job that can neither write nor sign:
-// is its card right, does its licence allow a copy, do we know its maker, and for a base: does it start as 65532, has it no shell, does a tiny program run on it?
+// is its card right, has Security nothing against it, does its licence allow a copy, do we know its maker, and for a base: does it start as 65532, has it no shell, does a tiny program run on it?
 //   node copy/look.ts                  every card without a signed copy of ours
 //   node copy/look.ts node-26 nats     only these, also when there is a copy. For a pull request
 import { execFile } from "node:child_process";
@@ -9,7 +9,7 @@ import { type Card, readCard, readImage } from "./card.ts";
 import { licences, mustAllowCopies } from "./licence.ts";
 import { type World, knowMaker, world } from "./maker.ts";
 import { signedCopy } from "./ours.ts";
-import type { Descriptor, Registry } from "./registry.ts";
+import { type Descriptor, Missing, type Registry } from "./registry.ts";
 
 const run = (program: string, args: string[]) => promisify(execFile)(program, args, { timeout: 300_000, maxBuffer: 256 * 1024 * 1024 });
 export const NOBODY_ELSE = "65532";
@@ -49,7 +49,11 @@ export async function mustStart(name: string, image: string): Promise<void> {
 }
 
 export async function look(card: Card, it: World = world): Promise<string> {
-  const { host, repo, digest } = readImage(card.image), machines = await about(it.open(host), repo, digest);
+  const { host, repo, digest } = readImage(card.image);
+  if ((await it.blocked()).includes(digest)) throw new Error(`${card.name} is not copied: Security blocked this one image. Take another build of it.`);
+  const machines = await about(it.open(host), repo, digest).catch(error => {
+    throw error instanceof Missing && error.status === 404 ? new Error(`${card.name} is not copied: its maker has no image with the digest ${digest}. Was it changed by hand? Take it from the maker again.`) : error;
+  });
   for (const { licence } of machines) mustAllowCopies(card.name, licences()[card.name]?.licence, licence);
   const maker = await knowMaker(card, it);
   if (card.use === "base") {
