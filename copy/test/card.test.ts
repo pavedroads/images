@@ -40,6 +40,14 @@ describe("a card", () => {
     refused(unsigned(`comparedBy: {elin-berg: ${FIRST}}`), /two names/);
     refused(unsigned(`comparedBy: {elin-berg: ${FIRST}, elin-berg: ${FIRST}}`), /two names/);
   });
+  test("a second place that is no second one is refused", () => {
+    refused(unsigned("sameAs: gcr.io/distroless/java25-debian13:nonroot"), /sameAs: gcr\.io is where the image comes from, so it is no second place.*comparedBy/);
+    const hub = unsigned("sameAs: mirror.gcr.io/moby/buildkit:v1").replace(/^image: .*$/m, `image: docker.io/moby/buildkit:v1@${D}`);
+    refused(hub, /sameAs: mirror\.gcr\.io only follows Docker Hub, so it is no second place/);
+    refused(hub.replace("mirror.gcr.io", "docker.io"), /docker\.io is where the image comes from/);
+    refused(hub.replace("mirror.gcr.io/moby/buildkit:v1", "ghcr.io/moby/buildkit"), /write registry\/name:tag/);
+    assert.deepEqual(readCard(hub.replace("mirror.gcr.io", "ghcr.io"), "java-25").maker, { sameAs: "ghcr.io/moby/buildkit:v1" });
+  });
   test("an unsigned image in one place whose digest moved while the two names stayed", () => {
     const moved = unsigned(`comparedBy: {elin-berg: ${FIRST}, daniel-cho: ${FIRST}}`).replace(D, "sha256:" + "f".repeat(64));
     refused(moved, /the digest begins with ffffffffffff now, and elin-berg and daniel-cho compared another one\. Both read it again/);

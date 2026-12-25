@@ -73,6 +73,7 @@ Nothing is copied then, and the apps keep the copy they have.
 | `its card names the signer ..., and it was signed by ...` | Somebody else signed it. Did the maker change their way of signing, and do they say so on their own pages? Then change `signer`, and Security reads it. If not, leave it, and tell Security |
 | `nobody signed it` | Most often the digest was changed by hand, and no such image exists. Take the digest from the maker again |
 | `the digest begins with ... now, and ... compared another one` | A new digest needs both people again. Each reads it on another network and writes the new letters |
+| `... so it is no second place` | Is there another registry that the maker fills? If not, two people compare the digest: `comparedBy` |
 | `... is sha256:..., and the card says sha256:...` | The two places differ. Often the second one is only late, so wait an hour. If it stays, tell Security |
 | `its licence is ...` | Take another image. Our copies are public, and this licence may forbid that |
 
