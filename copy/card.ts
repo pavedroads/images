@@ -29,7 +29,10 @@ export function readCard(text: string, file: string): Card {
   const name = is("name", v => v === file && /^[a-z0-9][a-z0-9.-]{0,39}$/.test(v), v => `name: ${v || "nothing"}. It has to be the name of the file.`);
   const use = is("use", v => ["base", "tool", "as-is"].includes(v), v => `use: ${v} does not exist. Use base, tool, as-is.`);
   const image = is("image", v => /@sha256:[0-9a-f]{64}$/.test(v), () => "image: name it with its digest, or somebody else can change what we copy.");
-  const place = readImage(image);
+  const place = readImage(image), version = lines.has("build") ? undefined : name.match(/-(\d+)$/)?.[1];
+  if (version && !new RegExp(`(^|\\D)${version}(\\D|$)`).test(image.split("@")[0]!)) {
+    throw new Error(`${file}.yaml: the card is about version ${version}, and ${image.split("@")[0]} is another one. A new version gets a card of its own, so that nobody moves to it unseen.`);
+  }
   const ends = is("ends", v => /^20\d\d-(0[1-9]|1[0-2])$/.test(v), () => "ends: the month its maker stops mending it, such as 2027-09. With a day in it, Dependabot skips this file and says nothing.");
   return { name, use, image, ends, maker: readMaker(key => lines.get(key)?.value, `${file}.yaml`, place) };
 }

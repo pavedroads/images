@@ -77,6 +77,7 @@ Nothing is copied then, and the apps keep the copy they have.
 | `the digest begins with ... now, and ... compared another one` | A new digest needs both people again. Each reads it on another network and writes the new letters |
 | `... so it is no second place` | Is there another registry that the maker fills? If not, two people compare the digest: `comparedBy` |
 | `... is sha256:..., and the card says sha256:...` | The two places differ. Often the second one is only late, so wait an hour. If it stays, tell Security |
+| `the card is about version 18, and ... is another one` | A new version gets a card of its own, such as `postgres-19.yaml`. So nobody moves to it unseen |
 | `its licence is ...` | Take another image. Our copies are public, and this licence may forbid that |
 | `Security blocked this one image` | Take another build of it. The list is `blocked.yaml` in [guardrails](https://github.com/pavedroads/guardrails) |
 

@@ -6,6 +6,8 @@ updates:
     schedule: {interval: daily, time: "05:30", timezone: Europe/London}
     cooldown: {default-days: 0}
     open-pull-requests-limit: 20
+    ignore:                          # a new PostgreSQL gets a card of its own: a database does not move to it by itself
+      - {dependency-name: cloudnative-pg/postgresql, update-types: ["version-update:semver-major"]}
   - package-ecosystem: github-actions
     directory: /
     schedule: {interval: weekly}
