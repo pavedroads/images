@@ -1,6 +1,6 @@
 # images
 
-The approved base images and tools, and our signed copies of them.
+The approved base images and tools, and our signed copies of them. What it promises, and how far it is: [the spec](openspec/changes/approve-the-bases/proposal.md), and [what is done and what is not](openspec/changes/approve-the-bases/tasks.md).
 
 Every app stands on an image that strangers made. Here is the short list of those we may use: one small file for each, a card. A workflow checks who made the image, copies it byte for byte into our own registry, and signs that it is our copy. Apps are built on these copies and on nothing else. The clusters start them too, and beside them the programs that make up Kubernetes and the platform. Most of those have no card yet: they stand with their digests on [a list in `clusters`](https://github.com/pavedroads/clusters/blob/main/stores/images.list), and the clusters start nothing that is on neither list.
 
@@ -26,6 +26,7 @@ To look at an image yourself you need Docker and Node 26, and for a Java base al
 $ npm ci && npm test
 $ node copy/look.ts node-26
 good    node-26: signer keyless@distroless.iam.gserviceaccount.com, issuer https://accounts.google.com
+not looked Porthos has no version yet, so nobody has looked for known flaws in these
 ```
 
 ## How a copy comes out
