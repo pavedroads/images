@@ -16,7 +16,7 @@
 - [ ] 2.1 Write the files for `java-25`, `node-26`, `debian-13` and the tools of the shared build, because `workflows` waits for them. Then write one for each image that the clusters start. The check of `specs/image-file` passes for all.
   - Open: the thirteen that are there pass the check. `debian-13` and the rest of what the clusters start are missing.
 - [ ] 2.2 Write the check for a new image, in one run with `repository.yml`, so that a red one holds the merge up. A licence that forbids a public copy, a base that starts as root, a line with `latest` and a file without a digest are each refused.
-  - Open: all four are refused, and so are a wrong signer and a changed digest. `repository.yml` runs beside this check. But `main` has no rule yet, so a red one holds nothing up: `org` has to set it.
+  - Open: all four are refused, and so are a wrong signer and a changed digest. `repository.yml` runs beside this check, and `main` takes a change by pull request only. But a red check holds nothing up yet: `org` has to name the checks that a merge needs.
 - [ ] 2.3 Write what was turned down, why, and what to use instead into one plain file, `turned-down.yaml`. With `pave/portal-pages`, see it on the page of the list in the portal, beside what is on it and a link to our form "a wish". Test it later with a person from another team who wants Python: they find the answer without help.
   - Open: what was turned down stands on the page `LIST.md`, with why and what to use instead. The file for the portal is not written yet.
 - [ ] 2.4 Let Dependabot move one digest, then change the signer in the same pull request. With `guardrails/approval`, see that the first goes in, and that the second waits for Security.
@@ -33,7 +33,7 @@
 - [ ] 3.2 Write a tiny program in Java, in Node and for the shell of `debian-13`. Give the run a base that can't start them, then the maker's Java image with a shell. See that it stops both times.
   - Open: done for Java and Node, with a real base that can't start them and the maker's Java image with a shell. `debian-13` has no tiny program yet.
 - [x] 3.3 Write the copy workflow. Break it after each step and start it again: the test shows one copy, one name and one signature.
-  - Seen: broken before the name and before the signature, in a test. Broken after the signature, on GitHub: the second run signed nothing again, and there is one copy, one name and one signature.
+  - Seen: broken before the name and before the signature, in a test. Broken after the signature, on GitHub: the second run signed nothing again, and there is one copy, one name and one signature. That first run ended before it told Pave, and five copies were forgotten. Now the next run tells them, also when it copies nothing: seen on GitHub, thirteen of thirteen.
 - [ ] 3.4 Make two copies on one day. See `-2`, see that the first name still means the first image, and that a try to move it stops the run.
   - Open: seen in a test only. No maker had a second build on that day.
 - [ ] 3.5 Copy what the clusters start. At first their store was filled straight from the makers. See that each image there is now our copy with our statement, and that the clusters start from nothing with the last check on (`clusters/last-check`).
