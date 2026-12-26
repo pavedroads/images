@@ -26,7 +26,7 @@ To look at an image yourself you need Docker and Node 26, and for a Java base al
 $ npm ci && npm test
 $ node copy/look.ts node-26
 good    node-26: signer keyless@distroless.iam.gserviceaccount.com, issuer https://accounts.google.com
-not looked for known flaws in these: Porthos, our scanner, has no version yet that could be asked here. It looks at every base each day at 05:00
+not looked for known flaws in these: this program does not ask Porthos, our scanner, yet. Porthos looks at every base each day at 05:00
 ```
 
 ## How a copy comes out
