@@ -8,7 +8,7 @@ How an image of somebody else becomes our signed copy, and how the apps on it he
 
 ### Requirement: The maker's proof comes first
 
-Before it is copied, an image SHALL pass the proof that its file names (`specs/image-file`). The same maker signs other images too, so the digest SHALL match as well. When nobody signs it, and its maker fills no second place, two people SHALL have compared this very digest.
+Before it is copied, an image SHALL pass the proof that its file names (`company-specs/image-file`). The same maker signs other images too, so the digest SHALL match as well. When nobody signs it, and its maker fills no second place, two people SHALL have compared this very digest.
 
 #### Scenario: Signed by somebody else
 
@@ -40,7 +40,7 @@ The copy SHALL have the maker's digest, for every kind of machine, and anybody S
 
 ### Requirement: Our signature says copy, and only main gives it
 
-Each copy SHALL carry our statement "our copy of", never that we built it (`specs/evidence`). Only the copy workflow on `main` of `platform-images` can give one that counts. Whoever changes it, or a program it runs, needs two other readers, one from Security (`security-guardrails/approval`).
+Each copy SHALL carry our statement "our copy of", never that we built it (`company-specs/evidence`). Only the copy workflow on `main` of `platform-images` can give one that counts. Whoever changes it, or a program it runs, needs two other readers, one from Security (`security-guardrails/approval`).
 
 #### Scenario: From a branch
 

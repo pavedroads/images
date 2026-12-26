@@ -18,7 +18,7 @@ Every base ends: one day its maker stops mending it. This says how we know the m
 
 ### Requirement: The next base is there first
 
-The base that follows SHALL have a file and a name of its own, so that nobody stays on the old one unseen, and the old file names it as `next` (`specs/image-file`). It SHALL be on the list 30 days before the teams are asked to move. If it is not, Platform gets an issue.
+The base that follows SHALL have a file and a name of its own, so that nobody stays on the old one unseen, and the old file names it as `next` (`company-specs/image-file`). It SHALL be on the list 30 days before the teams are asked to move. If it is not, Platform gets an issue.
 
 #### Scenario: The same Java on a new Debian
 

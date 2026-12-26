@@ -1,5 +1,5 @@
 // Reads a card. It is flat, one `name: value` on a line, so no YAML library is needed where we sign.
-// The whole form is the contract `image-file` in the repository `specs`. Here stands what a copy leans on, and nothing unknown is let through.
+// The whole form is the contract `image-file` in the repository `company-specs`. Here stands what a copy leans on, and nothing unknown is let through.
 import { createPublicKey } from "node:crypto";
 import { isDigest } from "./registry.ts";
 

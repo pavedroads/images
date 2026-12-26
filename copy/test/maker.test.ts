@@ -64,7 +64,7 @@ describe("before a copy", () => {
   });
   test("a list of accounts that can't be read makes nobody real", () => {
     assert.deepEqual([...people("One: 1\ntwo: {number: 2, person: one}\nthree: {number: 3}\n")], [["one", "one"], ["two", "one"], ["three", "three"]]);
-    for (const wrong of ["one:\n  number: 1\n", "one: {number: 1, persona: two}\n", "one two: 1\n", "one: {number: 1\n"]) assert.throws(() => people(wrong), /org\/accounts\.yaml can't be read, so we don't know who is real, and nothing is copied: \w/, wrong);
+    for (const wrong of ["one:\n  number: 1\n", "one: {number: 1, persona: two}\n", "one two: 1\n", "one: {number: 1\n"]) assert.throws(() => people(wrong), /company-org\/accounts\.yaml can't be read, so we don't know who is real, and nothing is copied: \w/, wrong);
   });
 });
 
