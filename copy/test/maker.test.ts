@@ -12,7 +12,7 @@ afterEach(() => there.close());
 const card = (image: string, maker: Card["maker"]): Card => ({ name: "it", use: "tool", image, ends: "2027-06", maker });
 /** A cosign that finds one signer on every image, or on those that are named. */
 const world = (signer: string, asked: string[][] = [], repo = "moby/buildkit"): World => ({
-  open: () => there.registry, accounts: async () => "# real ones\na-real-account: 12345678\nSomebody-Else: 23456789\na-second-account: {number: 87654321, person: a-real-account}   # 185\n", blocked: async () => "",
+  open: () => there.registry, accounts: async () => "# real ones\na-real-account: 12345678\nSomebody-Else: 23456789\na-second-account: {number: 87654321, person: a-real-account}   # 185\n", blocked: async () => "", pause: async () => {},
   cosign: async args => {
     asked.push(args);
     const wants = args[args.indexOf("--certificate-identity") + 1], from = args[args.indexOf("--certificate-github-workflow-repository") + 1];
@@ -26,6 +26,18 @@ describe("before a copy", () => {
     const image = `gcr.io/distroless/nodejs26-debian13:nonroot@${there.image("distroless/nodejs26-debian13", { layers: ["a"] })}`, maker = { signer: "keyless@distroless.example", issuer: "https://accounts.google.com" };
     assert.deepEqual(await knowMaker(card(image, maker), world("keyless@distroless.example")), maker);
     await assert.rejects(knowMaker(card(image, maker), world("somebody@else.example")), /its card names the signer keyless@distroless\.example, and it was signed by somebody@else\.example/);
+  });
+  test("an empty answer of a registry is asked for once more, and only a second one counts", async () => {
+    const signer = "keyless@distroless.example", maker = { signer, issuer: "https://accounts.google.com" }, image = `gcr.io/distroless/nodejs26-debian13:nonroot@${there.image("distroless/nodejs26-debian13", { layers: ["a"] })}`;
+    const empty = (times: number): { it: World; seen: string[] } => {
+      const seen: string[] = [], real = world(signer);
+      return { seen, it: { ...real, pause: async () => { seen.push("pause"); }, cosign: async args => (seen.push("ask"), seen.filter(one => one === "ask").length <= times ? { ok: false, said: "Error: no signatures found\nerror during command execution: no signatures found\n" } : real.cosign(args)) } };
+    };
+    const once = empty(1), always = empty(9);
+    assert.deepEqual(await knowMaker(card(image, maker), once.it), maker);
+    assert.deepEqual(once.seen, ["ask", "pause", "ask"]);
+    await assert.rejects(knowMaker(card(image, maker), always.it), /its card names the signer keyless@distroless\.example, and nobody signed it\./);
+    assert.deepEqual(always.seen, ["ask", "pause", "ask"]);
   });
   test("signed with another key", async () => {
     const [right, wrong] = [1, 2].map(() => generateKeyPairSync("ec", { namedCurve: "P-256" }).publicKey), line = (key = right!): string => key.export({ type: "spki", format: "der" }).toString("base64");
