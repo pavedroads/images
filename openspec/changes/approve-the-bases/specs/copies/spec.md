@@ -66,3 +66,17 @@ When a copy is signed, the run SHALL tell Pave, and Pave starts Dependabot in ea
 - **GIVEN** Porthos found a flaw in both bases at 06:00, and their maker has mended it
 - **WHEN** both new copies are signed at 06:12
 - **THEN** at 06:20 each of the five apps has a pull request that moves one line
+
+### Requirement: The README opens with the way of a copy
+
+The README SHALL open with a drawing of the way of an image from its maker to our signed copy, and of everybody who stands on it. It SHALL name every job of the workflow that copies, and every word that a card can have at `use`.
+
+#### Scenario: A fifth job
+
+- **WHEN** a pull request adds a job to `copy.yml`, and leaves the drawing as it was
+- **THEN** the check is red, and names the job
+
+#### Scenario: A card with a new word
+
+- **WHEN** Elin writes a card whose `use` is a word that the drawing does not have
+- **THEN** the test fails, and names the word

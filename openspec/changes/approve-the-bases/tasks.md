@@ -44,6 +44,7 @@
   - Open: Pave hears of every copy, and makes Dependabot look at once in each app that stands on it (tested in `platform-cli`). Since the five apps are there, no new `node-26` has come, so nobody has seen the five requests.
 - [ ] 3.8 Let Porthos look inside the run. Until it does, the run says "not looked". A base with a serious flaw that the last copy did not have is refused, and one with an old flaw goes through.
   - Open: the run does not ask Porthos yet, so it says "not looked".
+- [x] 3.9 Draw the way of a copy, and show it at the top of the README. A test compares the drawing with the cards, and the check of `platform-workflows` with the jobs. Seen on 26 December: with one more word at `use`, and with one more job, it was red and named it.
 
 ## 4. Our own base
 

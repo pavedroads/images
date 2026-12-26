@@ -4,6 +4,10 @@ The approved base images and tools, and our signed copies of them. What it promi
 
 Every app stands on an image that strangers made. Here is the short list of those we may use: one small file for each, a card. A workflow checks who made the image, copies it byte for byte into our own registry, and signs that it is our copy. Apps are built on these copies and on nothing else. The clusters start them too, and beside them the programs that make up Kubernetes and the platform. Most of those have no card yet: they stand with their digests on [a list in `platform-clusters`](https://github.com/pavedroads/platform-clusters/blob/main/stores/images.list), and the clusters start nothing that is on neither list.
 
+![A card names an image that somebody else made. After a merge, and every morning, a workflow checks where the image comes from, copies it unchanged into our registry and signs the copy, or tells Platform why not. Apps are built on these copies, and our build and our clusters use them too.](docs/drawings/copies.png)
+
+*Its source is [copies.drawio](docs/drawings/copies.drawio), and [this is how to change it](https://pavedroads.github.io/company-handbook/do/change-a-drawing/).*
+
 | You want to | Go to |
 |---|---|
 | see what is on the list, and what was turned down | [The list](LIST.md) |

@@ -4,6 +4,8 @@
 
 Every app stands on an image that somebody else made, and so do our databases and OpenRiti. This repository holds one small file for each, and two workflows: one copies, one builds `debian-13`. Its copies are public, on GitHub's registry. We read the layers of about forty images, checked some signatures, and counted about sixty that our clusters start. The first thirteen copies were made on 25 December 2026. A digest is a fingerprint: change one byte, and it is another one.
 
+![A card names an image that somebody else made. After a merge, and every morning, a workflow checks where the image comes from, copies it unchanged into our registry and signs the copy, or tells Platform why not. Apps are built on these copies, and our build and our clusters use them too.](../../../docs/drawings/copies.png)
+
 ## Goals / Non-Goals
 
 **Goals:** a fix of a base reaches a team the same morning. Nobody has to know the list, because the first check names the right base. A strange image under our own name is worth nothing.
