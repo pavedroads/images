@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Which images of others we may use, who agreed to them, and how a team gets one that is missing. What stands in a file is `specs/image-file`. Who refuses the rest is `platform-workflows/base-lock` and `platform-clusters/last-check`.
+Which images of others we may use, who agreed to them, and how a team gets one that is missing. What stands in a file is `company-specs/image-file`. Who refuses the rest is `platform-workflows/base-lock` and `platform-clusters/last-check`.
 
 ## ADDED Requirements
 
@@ -18,7 +18,7 @@ A new image SHALL need somebody from Platform who writes its file and somebody f
 
 ### Requirement: A new build of a known image goes quickly
 
-When only the digest in a file changes, it SHALL count as a new version of the same thing (`org/dependency-updates`), so that a fix is not held up. One that two people compare (`specs/image-file`) waits for them. When any other line changes, a person SHALL read it, and a new address, signer or use needs Security, like a new image.
+When only the digest in a file changes, it SHALL count as a new version of the same thing (`company-org/dependency-updates`), so that a fix is not held up. One that two people compare (`company-specs/image-file`) waits for them. When any other line changes, a person SHALL read it, and a new address, signer or use needs Security, like a new image.
 
 #### Scenario: Only the digest
 

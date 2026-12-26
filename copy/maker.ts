@@ -1,4 +1,4 @@
-// Do we know the maker of an image? One of four ways, as its card says (`image-file` in `specs`). When the answer is no, nothing is copied.
+// Do we know the maker of an image? One of four ways, as its card says (`image-file` in `company-specs`). When the answer is no, nothing is copied.
 import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { promisify } from "node:util";
@@ -7,7 +7,7 @@ import { type Descriptor, Registry } from "./registry.ts";
 
 /** What the maker's check asks of the world, so that a test can play it. */
 export type World = { open: (host: string) => Registry; cosign: (args: string[], key?: string) => Promise<{ ok: boolean; said: string }>; accounts: () => Promise<string>; blocked: () => Promise<string> };
-export const world: World = { open: host => new Registry(`https://${host}`), cosign, accounts: () => onMain("org/main/accounts.yaml"), blocked: () => onMain("security-guardrails/main/blocked.yaml") };
+export const world: World = { open: host => new Registry(`https://${host}`), cosign, accounts: () => onMain("company-org/main/accounts.yaml"), blocked: () => onMain("security-guardrails/main/blocked.yaml") };
 
 async function onMain(file: string): Promise<string> {
   const answer = await fetch(`https://raw.githubusercontent.com/pavedroads/${file}`, { signal: AbortSignal.timeout(30_000) });
@@ -46,14 +46,14 @@ export async function knowMaker(card: Card, { open, cosign, accounts }: World = 
 }
 
 /**
- * Who stands behind each real account in `org/accounts.yaml`: `name: number`, or `name: {number: ..., person: ...}` for a second account of somebody.
+ * Who stands behind each real account in `company-org/accounts.yaml`: `name: number`, or `name: {number: ..., person: ...}` for a second account of somebody.
  * A line that we can't read stops us, so nobody counts as real, or as somebody else, by mistake.
  */
 export function people(list: string): Map<string, string> {
   const found = new Map<string, string>();
   for (const line of list.toLowerCase().split("\n").filter(one => !/^\s*(#.*)?$/.test(one))) {
     const [, name, more] = line.match(/^([a-z0-9-]+): *(?:\d+|\{([^{}]*)\}) *(?:#.*)?$/) ?? [], parts = more?.split(",").map(one => one.trim()) ?? [];
-    if (!name || parts.some(one => !/^(number: *\d+|person: *[a-z0-9-]+)$/.test(one))) throw new Error(`org/accounts.yaml can't be read, so we don't know who is real, and nothing is copied: ${line.trim()}`);
+    if (!name || parts.some(one => !/^(number: *\d+|person: *[a-z0-9-]+)$/.test(one))) throw new Error(`company-org/accounts.yaml can't be read, so we don't know who is real, and nothing is copied: ${line.trim()}`);
     found.set(name, parts.find(one => one.startsWith("person:"))?.slice(7).trim() ?? name);
   }
   return found;

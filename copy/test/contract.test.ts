@@ -1,4 +1,4 @@
-// The forms of a card and of our statement are contracts in `specs`. The program that signs uses no package, so this holds the two together.
+// The forms of a card and of our statement are contracts in `company-specs`. The program that signs uses no package, so this holds the two together.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, test } from "node:test";

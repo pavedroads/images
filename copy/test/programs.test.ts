@@ -70,6 +70,12 @@ describe("node copy/look.ts", () => {
     assert.deepEqual(await start("look.ts", ["node-26"]).then(({ code, said }) => [code, said.split("\n")[0]]), [0, `good    node-26: signer ${MAKER}, issuer https://accounts.google.com`]);
     assert.equal((await start("look.ts", ["node-26", "rclone"])).code, 3);
   });
+  test("two people compared the digest: company-org says whether they are real", async () => {
+    const digest = card("rclone"), letters = digest.slice(7, 19), file = `${folder}/cards/rclone.yaml`;
+    await theirs.registry.putDocument("maker/rclone", await theirs.registry.document("maker/rclone", digest), "v26");
+    writeFileSync(file, readFileSync(file, "utf8").replace(/^signer: .*\nissuer: .*$/m, `comparedBy: {one: ${letters}, two: ${letters}}`));
+    assert.deepEqual(await start("look.ts", ["rclone"], { ACCOUNTS: "one: 1\ntwo: 2\n" }).then(({ code, said }) => [code, said.split("\n")[0]]), [0, "good    rclone: comparedBy one and two"]);
+  });
   test("when GitHub gives no clear answer, it ends red, copies nothing and blames no card", async () => {
     card("node-26");
     card("nats");

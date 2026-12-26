@@ -26,7 +26,7 @@ export async function nameFor(day: string, to: Registry, repo: string, doc: Docu
   }
 }
 
-/** What our signature says. The contract is `evidence/copy/v1` in `specs`. */
+/** What our signature says. The contract is `evidence/copy/v1` in `company-specs`. */
 export const statementFor = ({ name, use, image }: Card, maker: Statement["maker"], now: Date): Statement => ({ name, use, copyOf: image, maker, timestamp: now.toISOString() });
 
 async function main(name: string): Promise<void> {
