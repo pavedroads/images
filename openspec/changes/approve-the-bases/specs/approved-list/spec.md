@@ -33,7 +33,7 @@ When only the digest in a file changes, it SHALL count as a new version of the s
 
 ### Requirement: The list begins with three bases
 
-It SHALL begin with two bases for the four types (`platform-golden-paths/component-types`), `java-25` and `node-26`, one for type `custom`, `debian-13`, the tools that build and look, and whatever the clusters run unchanged, such as the database and OpenRiti. No base of ours SHALL start as root, and no line SHALL hold a name such as `latest` that points to something else tomorrow.
+It SHALL begin with two bases for the four types (`platform-archetypes/component-types`), `java-25` and `node-26`, one for type `custom`, `debian-13`, the tools that build and look, and whatever the clusters run unchanged, such as the database and OpenRiti. No base of ours SHALL start as root, and no line SHALL hold a name such as `latest` that points to something else tomorrow.
 
 #### Scenario: The same Java, but as root
 
@@ -42,7 +42,7 @@ It SHALL begin with two bases for the four types (`platform-golden-paths/compone
 
 ### Requirement: What is not on it says why
 
-For an image that we looked at and turned down, the page of the list in the portal (`platform-pave/portal-pages`) SHALL say why, what to use instead, and when we look again. A team SHALL be able to ask for another image with our form "a wish" (`.github/front-door`), and a person answers.
+For an image that we looked at and turned down, the page of the list in the portal (`platform-cli/portal-pages`) SHALL say why, what to use instead, and when we look again. A team SHALL be able to ask for another image with our form "a wish" (`.github/front-door`), and a person answers.
 
 #### Scenario: Chloe asks for Python
 
