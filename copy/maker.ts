@@ -1,13 +1,14 @@
 // Do we know the maker of an image? One of four ways, as its card says (`image-file` in `company-specs`). When the answer is no, nothing is copied.
 import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { setTimeout as pause } from "node:timers/promises";
 import { promisify } from "node:util";
 import { type Card, type Maker, NOBODY, type Place, keyFile, readImage, readName } from "./card.ts";
 import { type Descriptor, Registry } from "./registry.ts";
 
 /** What the maker's check asks of the world, so that a test can play it. */
-export type World = { open: (host: string) => Registry; cosign: (args: string[], key?: string) => Promise<{ ok: boolean; said: string }>; accounts: () => Promise<string>; blocked: () => Promise<string> };
-export const world: World = { open: host => new Registry(`https://${host}`), cosign, accounts: () => onMain("company-org/main/accounts.yaml"), blocked: () => onMain("security-guardrails/main/blocked.yaml") };
+export type World = { open: (host: string) => Registry; cosign: (args: string[], key?: string) => Promise<{ ok: boolean; said: string }>; accounts: () => Promise<string>; blocked: () => Promise<string>; pause: () => Promise<unknown> };
+export const world: World = { open: host => new Registry(`https://${host}`), cosign, accounts: () => onMain("company-org/main/accounts.yaml"), blocked: () => onMain("security-guardrails/main/blocked.yaml"), pause: () => pause(20_000) };
 
 async function onMain(file: string): Promise<string> {
   const answer = await fetch(`https://raw.githubusercontent.com/pavedroads/${file}`, { signal: AbortSignal.timeout(30_000) });
@@ -16,8 +17,10 @@ async function onMain(file: string): Promise<string> {
 }
 
 /** What our statement says about the maker. Throws when we do not know it. */
-export async function knowMaker(card: Card, { open, cosign, accounts }: World = world): Promise<Maker & { rehearsal?: true }> {
+export async function knowMaker(card: Card, { open, cosign, accounts, pause }: World = world): Promise<Maker & { rehearsal?: true }> {
   const { maker, name } = card, place = readImage(card.image);
+  // A registry sometimes has an empty answer for a moment, and cosign takes that for "no signature". So nobody is told that an image is unsigned before we have asked twice.
+  const ask: World["cosign"] = async (args, key) => { const first = await cosign(args, key); if (first.ok || !UNSIGNED.test(first.said)) return first; await pause(); return cosign(args, key); };
   if ("sameAs" in maker) {
     const second = readName(maker.sameAs), there = (await open(second.host).document(second.repo, second.tag)).digest;
     if (there !== place.digest) throw new Error(`${name} is not copied: ${maker.sameAs} is ${there}, and the card says ${place.digest}. One of the two places was changed, or the second one has not followed yet.`);
@@ -32,14 +35,14 @@ export async function knowMaker(card: Card, { open, cosign, accounts }: World = 
     return one && other ? maker : { ...maker, rehearsal: true };
   }
   if ("key" in maker) {
-    const { ok, said } = await cosign(["verify", "--key", "env://KEY", card.image], keyFile(maker.key));
+    const { ok, said } = await ask(["verify", "--key", "env://KEY", card.image], keyFile(maker.key));
     if (!ok) throw new Error(`${name} is not copied: its card holds the key of its maker, and ${whoElse(said)}.`);
     return maker;
   }
   const signed = maker.signer.startsWith(DOCKER) ? await records(place, open(place.host)) : [card.image], [host] = card.image.split("/");
   for (const image of signed) {
     const only = image === card.image ? [] : ["--certificate-github-workflow-repository", place.repo];
-    const { ok, said } = await cosign(["verify", "--certificate-identity", maker.signer, "--certificate-oidc-issuer", maker.issuer, ...only, image.startsWith("sha256:") ? `${host}/${place.repo}@${image}` : image]);
+    const { ok, said } = await ask(["verify", "--certificate-identity", maker.signer, "--certificate-oidc-issuer", maker.issuer, ...only, image.startsWith("sha256:") ? `${host}/${place.repo}@${image}` : image]);
     if (!ok) throw new Error(`${name} is not copied: its card names the signer ${maker.signer}, and ${whoElse(said)}.`);
   }
   return maker;
@@ -79,11 +82,12 @@ async function records({ repo, digest }: Place, from: Registry): Promise<string[
   return found;
 }
 
+const UNSIGNED = /no signatures found/;
 /** cosign says in its own words what it found. Both names go to whoever has to look. */
 export function whoElse(said: string): string {
   const [, one, other] = said.match(/got subjects \[([^\]]+)\]|got "([^"]+)"/) ?? [], who = one ?? other;
   if (who) return `it was signed by ${who}`;
-  if (said.includes("no signatures found")) return "nobody signed it";
+  if (UNSIGNED.test(said)) return "nobody signed it";
   if (/comparing public key PEMs|invalid signature/.test(said)) return "it was signed with another key";
   return `cosign says: ${said.trim().split("\n").at(-1)?.slice(0, 400)}`;
 }

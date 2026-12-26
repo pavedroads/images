@@ -28,7 +28,7 @@ const both = (amd64: object, arm64: object): Card => {
   const [one, other] = [amd64, arm64].map((start, k) => maker.image(REPO, { layers: [`${k}`], arch: k ? "arm64" : "amd64", start }));
   return { ...java({}), image: `gcr.io/${REPO}:nonroot@${maker.index(REPO, [{ digest: one!, platform: { os: "linux", architecture: "amd64" } }, { digest: other!, platform: { os: "linux", architecture: "arm64" } }])}` };
 };
-const world = (blocked = ""): World => ({ open: () => maker.registry, cosign: async () => ({ ok: true, said: "" }), accounts: async () => "", blocked: async () => blocked });
+const world = (blocked = ""): World => ({ open: () => maker.registry, cosign: async () => ({ ok: true, said: "" }), accounts: async () => "", blocked: async () => blocked, pause: async () => {} });
 const java = (start: object, use = "base"): Card => ({ name: "java-25", use, ends: "2027-09", image: `gcr.io/${REPO}:nonroot@${maker.image(REPO, { layers: ["java"], start })}`, maker: { signer: "a@b.example", issuer: "https://accounts.google.com" } });
 
 describe("a new base is tried and looked at before we sign", () => {
